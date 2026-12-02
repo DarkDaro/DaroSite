@@ -130,13 +130,30 @@
     return '<div class="wrap"><p class="seam"><b>Слой 2.</b> ' + esc(text) + "</p></div>";
   }
 
+  /* Доступ к главам: 1..OPEN_FULL открыты целиком, далее фрагменты
+     до OPEN_PREVIEW, остальные закрыты («в архиве»). Решение автора
+     2026-12-03, вариант Б; текст в data.js не удаляется. */
+  var OPEN_FULL = 5;
+  var OPEN_PREVIEW = 5;
+
+  function accessState(chapter) {
+    if (chapter.n <= OPEN_FULL) return "full";
+    if (chapter.n <= OPEN_PREVIEW) return "preview";
+    return "closed";
+  }
+
+  function accessLabel(state) {
+    return state === "full" ? "открыта" : state === "preview" ? "фрагмент" : "в архиве";
+  }
+
   function tocItem(chapter) {
-    return '<a class="toc-item" href="' + U.chapterUrl(chapter.n) + '"><span class="n">' + pad(chapter.n) + '</span><span class="t">' + esc(chapter.title) + '</span><span class="s">' + esc(chapter.status) + "</span></a>";
+    var state = accessState(chapter);
+    return '<a class="toc-item' + (state === "closed" ? " toc-item--closed" : "") + '" href="' + U.chapterUrl(chapter.n) + '"><span class="n">' + pad(chapter.n) + '</span><span class="t">' + esc(chapter.title) + '</span><span class="s">' + esc(accessLabel(state)) + "</span></a>";
   }
 
   function latestPublishedChapter() {
     return SITE.chapters.reduce(function (max, chapter) {
-      return chapter.status === "опубликовано" ? Math.max(max, chapter.n) : max;
+      return chapter.status === "опубликовано" && accessState(chapter) === "full" ? Math.max(max, chapter.n) : max;
     }, 1);
   }
 
@@ -461,7 +478,8 @@
     var prev = findChapter(n - 1);
     var next = findChapter(n + 1);
     var notes = chapterNotes(chapter);
-    var full = !!text;
+    var state = accessState(chapter);
+    var full = !!text && state === "full";
     var latest = latestPublishedChapter();
     var beats = chapter.beats && chapter.beats.length
       ? '<div class="stub-beats"><p class="eyebrow">фабула</p><ol class="beats">' + chapter.beats.map(function (beat) { return "<li><p>" + esc(beat) + "</p></li>"; }).join("") + "</ol></div>"
@@ -471,10 +489,10 @@
       : "";
     var body = full
       ? '<div class="reader-text" id="reader-text">' + paragraphs(text) + "</div>"
-      : '<div class="empty"><h3>Глава в работе</h3><p>' + esc(chapter.synopsis || "Синопсис пока не написан.") + "</p>" + beats + '<p class="meta mt-16">Полный текст доступен для глав 1-' + latest + '. Остальные главы открыты как фабулы с опорными точками сюжета.</p><div class="actions"><a class="link-arrow" href="chapter.html?n=1">Глава 1</a><a class="link-arrow" href="chapter.html?n=' + latest + '">Глава ' + latest + '</a><a class="link-arrow" href="book.html#contents">К содержанию</a></div></div>';
+      : '<div class="empty"><h3>' + (state === "closed" ? "Глава в архиве" : "Глава в работе") + "</h3><p>" + esc(chapter.synopsis || "Синопсис пока не написан.") + "</p>" + beats + '<p class="meta mt-16">' + (state === "closed" ? "Полный текст открыт для глав 1-" + latest + ". Остальные главы хранятся в архиве и открываются по мере публикации." : "Полный текст доступен для глав 1-" + latest + ". Остальные главы открыты как фабулы с опорными точками сюжета.") + "</p>" + '<div class="actions"><a class="link-arrow" href="chapter.html?n=1">Глава 1</a><a class="link-arrow" href="chapter.html?n=' + latest + '">Глава ' + latest + '</a><a class="link-arrow" href="book.html#contents">К содержанию</a></div></div>';
 
-    main.innerHTML = '<header class="reader-head"><div class="wrap"><p class="chapter-no">' + esc(part.title) + " / глава " + chapter.n + '</p><h1>' + esc(chapter.title) + '</h1><p class="meta">' + esc(chapter.status) + " / " + (full ? textWords(text) + " слов / " + readingTime(text) + " мин" : "фабула") + " / POV " + esc(chapter.pov) + " / День " + esc(chapter.day) + " / демонстрационный текст</p></div></header>" +
-      '<div class="wrap"><div class="reader-tools"><div class="tool-field"><label>Шрифт</label><button type="button" class="font-step" data-font="-1" aria-label="Уменьшить шрифт">A-</button><button type="button" class="font-step" data-font="1" aria-label="Увеличить шрифт">A+</button></div><div class="tool-field"><label>Текст</label><span class="mono">' + (full ? "полный" : "фабула") + '</span></div><div class="tool-field"><label>Прогресс</label><span class="mono" id="reader-progress-label">0%</span></div>' +
+    main.innerHTML = '<header class="reader-head"><div class="wrap"><p class="chapter-no">' + esc(part.title) + " / глава " + chapter.n + '</p><h1>' + esc(chapter.title) + '</h1><p class="meta">' + esc(accessLabel(state)) + " / " + (full ? textWords(text) + " слов / " + readingTime(text) + " мин" : "фабула") + " / POV " + esc(chapter.pov) + " / День " + esc(chapter.day) + " / демонстрационный текст</p></div></header>" +
+      '<div class="wrap"><div class="reader-tools"><div class="tool-field"><label>Шрифт</label><button type="button" class="font-step" data-font="-1" aria-label="Уменьшить шрифт">A-</button><button type="button" class="font-step" data-font="1" aria-label="Увеличить шрифт">A+</button></div><div class="tool-field"><label>Текст</label><span class="mono">' + (full ? "полный" : state === "closed" ? "в архиве" : "фабула") + '</span></div><div class="tool-field"><label>Прогресс</label><span class="mono" id="reader-progress-label">0%</span></div>' +
       // '<button type="button" class="filter-toggle" data-print>Печать</button>' +
       // (full ? chapterVoiceButton(chapter.n) : "") +
       '<div class="toolbar-spacer"></div><a class="link-quiet" href="book.html#contents">К содержанию</a></div>' +

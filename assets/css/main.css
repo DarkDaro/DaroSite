@@ -769,6 +769,8 @@ dialog::backdrop { background: rgba(4, 5, 5, 0.78); }
 .toc-item:hover .t { color: var(--amber); }
 .toc-item[aria-disabled="true"] { opacity: 0.55; }
 .toc-item[aria-disabled="true"]:hover .t { color: var(--bone); }
+.toc-item--closed { opacity: 0.55; }
+.toc-item--closed:hover .t { color: var(--bone); }
 
 /* Записка */
 
