@@ -180,6 +180,14 @@
     if (button) button.classList.remove("is-blocked");
   }
 
+  function setTrack(name) {
+    if (!tracks[name] || name === currentTrack) return;
+    currentTrack = name;
+    if (!audio) return;
+    audio.src = tracks[name];
+    if (enabled) play();
+  }
+
   function setEnabled(value) {
     enabled = !!value;
     writeEnabled(enabled);
@@ -552,6 +560,7 @@
   window.SolSound = {
     toggle: function () { setEnabled(!enabled); },
     setEnabled: setEnabled,
+    setTrack: setTrack,
     effect: effect,
     speak: speak,
     stopVoice: function () { stopSpeech(true); },
