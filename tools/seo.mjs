@@ -28,7 +28,8 @@ const PAGE_IMAGES = {
   "gallery.html": { file: "neon-shinjuku", alt: "Неоновая улица в дождь" },
   "library.html": { file: "archive", alt: "Архивные полки" },
   "world.html": { file: "city-torley", alt: "Городские ярусы" },
-  "about.html": { file: "station-zero", alt: "Станция в старом метро" }
+  "about.html": { file: "station-zero", alt: "Станция в старом метро" },
+  "support.html": { file: "dam-fog", alt: "Стеклянная дамба в тумане" }
 };
 
 function ogImageFor(file) {
@@ -185,6 +186,7 @@ const sitemapPages = [
   ["book.html", "0.9", "weekly"],
   ["pitch.html", "0.8", "monthly"],
   ["about.html", "0.7", "monthly"],
+  ["support.html", "0.5", "monthly"],
   ["characters.html", "0.7", "monthly"],
   ["locations.html", "0.7", "monthly"],
   ["world.html", "0.7", "monthly"],
