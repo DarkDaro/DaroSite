@@ -474,6 +474,10 @@
       return;
     }
     var part = SITE.parts[chapter.part - 1];
+    document.body.dataset.part = String(chapter.part);
+    if (window.SolSound && window.SolSound.setTrack) {
+      window.SolSound.setTrack(chapter.part === 2 ? "industry" : chapter.part === 3 ? "signal" : "rain");
+    }
     var text = chapter.text;
     var prev = findChapter(n - 1);
     var next = findChapter(n + 1);

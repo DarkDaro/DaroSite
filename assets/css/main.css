@@ -1162,6 +1162,11 @@ table.data tr:hover td { background: rgba(237, 231, 218, 0.025); }
 
 /* Читалка */
 
+/* Контур 1: тема части в читалке. Часть 1 — янтарь (база),
+   часть 2 «Соляная жила» — холодная соль, часть 3 «Последний дождь» — сурик. */
+body[data-part="2"] { --amber: #86c2c6; --amber-dim: #619ba0; --amber-line: rgba(134, 194, 198, 0.45); }
+body[data-part="3"] { --amber: #cf7a63; --amber-dim: #a55e4c; --amber-line: rgba(207, 122, 99, 0.45); }
+
 .reader-head {
   padding-block: clamp(34px, 5vw, 64px) 26px;
   border-bottom: 1px solid var(--line);
