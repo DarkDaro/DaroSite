@@ -2706,5 +2706,33 @@ window.SITE = (function () {
     note: "Запросы на рукопись и права: через архив проекта."
   };
 
-  return { meta, works, parts, chapters, documents, timeline, characters, locations, corporations, implants, weapons, glossary, gallery, images, seams, world, pitch, contact };
+  const support = {
+    lead: "Архив остаётся бесплатным: без подписок, без стен, без рекламы. Поддержка закрывает хостинг, домен и время на вычитку. Донат не покупает влияния на текст, город не станет уютнее по запросу.",
+    note: "Кнопка без адреса остаётся заглушкой. Ссылки добавляются по мере настройки платформ.",
+    platforms: [
+      {
+        id: "boosty",
+        name: "Boosty",
+        label: "boosty.to",
+        text: "Подписки и разовые поддержки. Если архив перерастёт в изданное, первыми об этом узнают здесь.",
+        url: ""
+      },
+      {
+        id: "telegram",
+        name: "Telegram",
+        label: "t.me",
+        text: "Канал автора: новости рукописи, открытая вычитка, анонсы глав и тишина между ними.",
+        url: ""
+      },
+      {
+        id: "dalert",
+        name: "DonationAlerts",
+        label: "donationalerts.com",
+        text: "Разовые донаты без подписки: бросил монету и ушёл в дождь.",
+        url: ""
+      }
+    ]
+  };
+
+  return { meta, works, parts, chapters, documents, timeline, characters, locations, corporations, implants, weapons, glossary, gallery, images, seams, world, pitch, contact, support };
 })();

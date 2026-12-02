@@ -59,7 +59,8 @@
     { label: "Мир", href: "world.html", pages: ["world", "characters", "locations", "corporations", "implants", "weapons", "dossier", "graph"] },
     { label: "Карта", href: "map.html", pages: ["map"] },
     { label: "Галерея", href: "gallery.html", pages: ["gallery"] },
-    { label: "Автор", href: "about.html", pages: ["about"] }
+    { label: "Автор", href: "about.html", pages: ["about"] },
+    { label: "Поддержать", href: "support.html", pages: ["support"] }
   ];
 
   function pageName() {

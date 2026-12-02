@@ -4563,3 +4563,57 @@ html[data-layer="2"] .layer-badge { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Поддержать автора */
+.support-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  padding: 24px;
+  background: rgba(11, 12, 12, 0.55);
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.support-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 34%;
+  background: linear-gradient(180deg, transparent, rgba(210, 160, 92, 0.12), transparent);
+  opacity: 0;
+  transform: translateY(-60%);
+  pointer-events: none;
+}
+.support-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(210, 160, 92, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.support-card:hover::after { opacity: 1; animation: plateScan 1.4s var(--ease) infinite; }
+.support-card:hover h2 { color: var(--amber); text-shadow: 0 0 18px rgba(210, 160, 92, 0.25); }
+.support-card .eyebrow { color: var(--fog); }
+.support-card h2 { font-size: 1.3rem; margin-top: 6px; }
+.support-card p { margin-top: 10px; color: var(--fog); font-size: 0.95rem; line-height: 1.6; }
+.support-actions { margin-top: 18px; }
+.support-btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid rgba(210, 160, 92, 0.55);
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.support-btn:hover,
+.support-btn:focus-visible { background: rgba(210, 160, 92, 0.12); box-shadow: 0 0 16px rgba(210, 160, 92, 0.2); }
+.support-btn--pending { border-style: dashed; border-color: var(--line); color: var(--fog); cursor: default; }
+.support-btn--pending:hover,
+.support-btn--pending:focus-visible { background: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .support-card,
+  .support-btn { transition: none; }
+  .support-card:hover::after { animation: none; }
+}
