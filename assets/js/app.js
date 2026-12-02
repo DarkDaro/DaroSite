@@ -134,7 +134,7 @@
      до OPEN_PREVIEW, остальные закрыты («в архиве»). Решение автора
      2026-12-03, вариант Б; текст в data.js не удаляется. */
   var OPEN_FULL = 5;
-  var OPEN_PREVIEW = 5;
+  var OPEN_PREVIEW = 10;
 
   function accessState(chapter) {
     if (chapter.n <= OPEN_FULL) return "full";
@@ -489,10 +489,13 @@
       : "";
     var body = full
       ? '<div class="reader-text" id="reader-text">' + paragraphs(text) + "</div>"
-      : '<div class="empty"><h3>' + (state === "closed" ? "Глава в архиве" : "Глава в работе") + "</h3><p>" + esc(chapter.synopsis || "Синопсис пока не написан.") + "</p>" + beats + '<p class="meta mt-16">' + (state === "closed" ? "Полный текст открыт для глав 1-" + latest + ". Остальные главы хранятся в архиве и открываются по мере публикации." : "Полный текст доступен для глав 1-" + latest + ". Остальные главы открыты как фабулы с опорными точками сюжета.") + "</p>" + '<div class="actions"><a class="link-arrow" href="chapter.html?n=1">Глава 1</a><a class="link-arrow" href="chapter.html?n=' + latest + '">Глава ' + latest + '</a><a class="link-arrow" href="book.html#contents">К содержанию</a></div></div>';
+      : state === "preview"
+        ? '<div class="reader-text" id="reader-text">' + paragraphs(String(text || "").split(/\n\s*\n/).slice(0, 3).join("\n\n")) + "</div>" +
+          '<div class="archive-curtain"><p class="eyebrow">архив</p><p class="lead">Фрагмент главы. Полный текст хранится в архиве и открывается по мере публикации.</p><div class="actions"><a class="link-arrow" href="book.html#contents">К содержанию</a></div></div>'
+        : '<div class="empty"><h3>' + (state === "closed" ? "Глава в архиве" : "Глава в работе") + "</h3><p>" + esc(chapter.synopsis || "Синопсис пока не написан.") + "</p>" + beats + '<p class="meta mt-16">' + (state === "closed" ? "Полный текст открыт для глав 1-" + latest + ". Остальные главы хранятся в архиве и открываются по мере публикации." : "Полный текст доступен для глав 1-" + latest + ". Остальные главы открыты как фабулы с опорными точками сюжета.") + "</p>" + '<div class="actions"><a class="link-arrow" href="chapter.html?n=1">Глава 1</a><a class="link-arrow" href="chapter.html?n=' + latest + '">Глава ' + latest + '</a><a class="link-arrow" href="book.html#contents">К содержанию</a></div></div>';
 
-    main.innerHTML = '<header class="reader-head"><div class="wrap"><p class="chapter-no">' + esc(part.title) + " / глава " + chapter.n + '</p><h1>' + esc(chapter.title) + '</h1><p class="meta">' + esc(accessLabel(state)) + " / " + (full ? textWords(text) + " слов / " + readingTime(text) + " мин" : "фабула") + " / POV " + esc(chapter.pov) + " / День " + esc(chapter.day) + " / демонстрационный текст</p></div></header>" +
-      '<div class="wrap"><div class="reader-tools"><div class="tool-field"><label>Шрифт</label><button type="button" class="font-step" data-font="-1" aria-label="Уменьшить шрифт">A-</button><button type="button" class="font-step" data-font="1" aria-label="Увеличить шрифт">A+</button></div><div class="tool-field"><label>Текст</label><span class="mono">' + (full ? "полный" : state === "closed" ? "в архиве" : "фабула") + '</span></div><div class="tool-field"><label>Прогресс</label><span class="mono" id="reader-progress-label">0%</span></div>' +
+    main.innerHTML = '<header class="reader-head"><div class="wrap"><p class="chapter-no">' + esc(part.title) + " / глава " + chapter.n + '</p><h1>' + esc(chapter.title) + '</h1><p class="meta">' + esc(accessLabel(state)) + " / " + (full ? textWords(text) + " слов / " + readingTime(text) + " мин" : state === "preview" ? "фрагмент / всего " + textWords(text) + " слов" : "фабула") + " / POV " + esc(chapter.pov) + " / День " + esc(chapter.day) + " / демонстрационный текст</p></div></header>" +
+      '<div class="wrap"><div class="reader-tools"><div class="tool-field"><label>Шрифт</label><button type="button" class="font-step" data-font="-1" aria-label="Уменьшить шрифт">A-</button><button type="button" class="font-step" data-font="1" aria-label="Увеличить шрифт">A+</button></div><div class="tool-field"><label>Текст</label><span class="mono">' + (full ? "полный" : state === "preview" ? "фрагмент" : state === "closed" ? "в архиве" : "фабула") + '</span></div><div class="tool-field"><label>Прогресс</label><span class="mono" id="reader-progress-label">0%</span></div>' +
       // '<button type="button" class="filter-toggle" data-print>Печать</button>' +
       // (full ? chapterVoiceButton(chapter.n) : "") +
       '<div class="toolbar-spacer"></div><a class="link-quiet" href="book.html#contents">К содержанию</a></div>' +
