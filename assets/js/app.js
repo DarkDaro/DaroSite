@@ -309,7 +309,7 @@
 
     main.innerHTML =
       '<section class="cover"><div class="wrap">' +
-        '<div class="cover-top"><span class="meta">Архив Кассия / 2026</span><span class="meta">Роман / 34 из 34 глав / слой 2</span></div>' +
+        '<div class="cover-top"><span class="meta">Архив Кассия / 2026</span><span class="meta">Роман / открыто 5 из 34 глав / слой 2</span></div>' +
         '<div class="signal-strip" aria-hidden="true"><div class="signal-track">' +
           ["Дождь по расписанию", "Соль в вентиляции", "Полотно активно", "Допуск отозван", "Точка впрыска 34", "Дождь по расписанию", "Соль в вентиляции", "Полотно активно", "Допуск отозван", "Точка впрыска 34"].map(function (text) { return "<span>" + text + "</span>"; }).join("") +
         "</div></div>" +
@@ -403,7 +403,6 @@
       renderWork(work);
       return;
     }
-    var published = SITE.chapters.filter(function (chapter) { return chapter.status === "опубликовано"; }).length;
     var latest = latestPublishedChapter();
 
     var parts = SITE.parts.map(function (part) {
@@ -426,21 +425,21 @@
       return '<article class="document-card"><div class="document-meta"><span class="eyebrow">' + esc(doc.label) + '</span><span class="meta">' + esc(doc.date) + '</span></div><h3>' + esc(doc.title) + '</h3><p>' + esc(doc.text) + '</p><a class="link-quiet" href="' + U.chapterUrl(doc.chapter) + '">Глава ' + doc.chapter + "</a></article>";
     }).join("");
 
-    main.innerHTML = pageHead("Роман / 2026", "Соляной протокол", SITE.meta.logline, [SITE.meta.author, work.status, published + " из 34 глав", "демонстрационный материал"]) +
+    main.innerHTML = pageHead("Роман / 2026", "Соляной протокол", SITE.meta.logline, [SITE.meta.author, work.status, "открыто 5 из 34 глав", "демонстрационный материал"]) +
       '<section class="section--tight"><div class="wrap book-hero"><div class="book-hero-cover">' + U.cover("sol") + "</div>" +
         '<div class="book-hero-body"><p class="eyebrow">рукопись</p><h2>Роман в трёх частях</h2><p class="lead">Город на дамбе, «Соль-7» и женщина, которая подписала собственный приговор.</p><p class="book-logline">' + esc(SITE.meta.logline) + '</p>' +
         '<div class="book-actions"><a class="link-arrow" href="chapter.html?n=1">Читать главу 1</a><a class="link-arrow" href="chapter.html?n=' + latest + '">Читать главу ' + latest + '</a><a class="link-arrow" href="#contents">Содержание</a><a class="link-arrow" href="library.html">Библиотека</a></div>' +
         continueReadingBlock() +
         '<div class="book-facts">' + [
-          ["Автор", SITE.meta.author], ["Год", SITE.meta.year], ["План", "34 главы"], ["Части", "3"], ["Город", SITE.meta.city], ["Доступно", published + " из 34 глав"]
+          ["Автор", SITE.meta.author], ["Год", SITE.meta.year], ["План", "34 главы"], ["Части", "3"], ["Город", SITE.meta.city], ["Открыто", "главы 1-5 целиком, 6-10 фрагменты"]
         ].map(function (row) { return '<div class="book-fact"><span class="meta">' + esc(row[0]) + '</span><span class="book-fact-value">' + esc(row[1]) + "</span></div>"; }).join("") + "</div></div></div></section>" +
       '<section class="section--tight"><div class="wrap synopsis-teaser"><div><p class="eyebrow">короткий синопсис</p><div class="synopsis-short mt-16">' + paragraphs(SITE.meta.synopsis.short) + '</div></div><div class="synopsis-actions"><a class="link-arrow" href="chapter.html?n=1">Читать главу 1</a></div></div></section>' +
       '<section class="section"><div class="wrap">' + sectionHead("01 / аннотация", "О чём эта книга") +
         '<div class="card-grid card-grid--3">' + SITE.meta.blocks.map(function (block) { return infoCard(block.title, block.text); }).join("") + "</div>" +
         '<div class="mt-32"><p class="eyebrow">мир романа</p><div class="card-grid card-grid--3 mt-16">' + ["upper-tier", "wet-quarter", "glass-dam"].map(function (id) { var item = findLocation(id); return item ? locationCard(item) : ""; }).join("") + "</div></div></div></section>" +
-      '<section class="section" id="contents"><div class="wrap">' + sectionHead("02 / содержание", "Три части, " + published + " из 34 глав") +
+      '<section class="section" id="contents"><div class="wrap">' + sectionHead("02 / содержание", "Три части / открыто 5 из 34") +
         '<div class="part-stack">' + parts + "</div>" +
-        (latest < 34 ? '<p class="meta mt-24">Опубликованы главы 1-' + latest + '. Главы ' + (latest + 1) + '-34 остаются в плане.</p>' : "") +
+        (latest < 34 ? '<p class="meta mt-24">Целиком открыты главы 1-' + latest + ', главы 6-10 показаны фрагментом, главы 11-34 хранятся в архиве.</p>' : "") +
         "</div></section>" +
       '<section class="section"><div class="wrap grid"><div class="book-edition"><p class="eyebrow">03 / рукопись</p><h2 class="mt-16">Данные рукописи</h2><table class="id-table mt-24">' + facts + '</table><p class="meta mt-24">Демонстрационная рукопись. Текст, имена и события вымышлены.</p></div>' +
         '<div class="book-excerpt"><p class="eyebrow">фрагмент</p><div class="excerpt mt-16">' + excerpt + '</div><div class="mt-24"><a class="link-arrow" href="chapter.html?n=1">Читать целиком</a></div></div></div></section>' +
