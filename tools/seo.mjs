@@ -15,7 +15,6 @@ const DEFAULT_IMAGE = { file: "dam-fog", alt: "Стеклянная дамба �
 const PAGE_IMAGES = {
   "index.html": { file: "dam-fog", alt: "Стеклянная дамба в тумане" },
   "book.html": { file: "dam-fog", alt: "Стеклянная дамба в тумане" },
-  "pitch.html": { file: "weave-board", alt: "Полотно: плата со следами тепла" },
   "chapter.html": { file: "tokyo-rain", alt: "Ночной дождь в городе" },
   "characters.html": { file: "kira", alt: "Портрет Киры", width: 1200 },
   "dossier.html": { file: "archive", alt: "Архивные полки" },
@@ -184,7 +183,6 @@ for (const file of pageFiles) {
 const sitemapPages = [
   ["", "1.0", "weekly"],
   ["book.html", "0.9", "weekly"],
-  ["pitch.html", "0.8", "monthly"],
   ["about.html", "0.7", "monthly"],
   ["support.html", "0.5", "monthly"],
   ["characters.html", "0.7", "monthly"],
