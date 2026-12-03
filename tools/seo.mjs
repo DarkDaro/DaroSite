@@ -130,7 +130,7 @@ function seoBlock(file, title, description, canonical) {
     '<link rel="alternate" hreflang="x-default" href="' + attr(canonical) + '">',
     '<link rel="sitemap" type="application/xml" href="' + BASE + 'sitemap.xml">',
     '<meta name="author" content="' + attr(SITE.meta.author || "Илья Верес") + '">',
-    '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">',
+    '<meta name="robots" content="' + (file === "pitch.html" ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1") + '">',
     '<meta property="og:locale" content="ru_RU">',
     '<meta property="og:site_name" content="Соляной протокол">',
     '<meta property="og:type" content="' + type + '">',
