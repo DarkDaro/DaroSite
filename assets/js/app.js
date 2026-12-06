@@ -1223,6 +1223,125 @@
     document.title = "Поддержать автора / Соляной протокол";
   }
 
+  /* Проверка звука */
+
+  var soundPack = [
+    { file: "packs/ui-click.mp3", label: "ui-click", desc: "клик интерфейса", dur: "0.4 с", license: "CC0 / PD" },
+    { file: "packs/ui-popup.mp3", label: "ui-popup", desc: "бип всплывашки, поиск и меню", dur: "1.2 с", license: "Public domain" },
+    { file: "packs/keys.mp3", label: "keys", desc: "механические клавиши IBM Model M, на сайте играет первый фрагмент", dur: "4.3 с", license: "CC0, Anonimski" },
+    { file: "packs/machines.mp3", label: "machines", desc: "заводской цех, база части 2", dur: "90 с", license: "CC0 / PD" },
+    { file: "packs/drone.mp3", label: "drone", desc: "пропеллерный низкий гул, слой части 3", dur: "18 с", license: "CC BY-SA 4.0, Versatile Virtuoso" },
+    { file: "packs/hum-low.mp3", label: "hum-low", desc: "гул кондиционера, слой части 2", dur: "14 с", license: "CC BY 4.0, Gravity Sound" },
+    { file: "packs/rain-heavy.mp3", label: "rain-heavy", desc: "плотный дождь, база главной и части 1", dur: "120 с", license: "Wikimedia Commons" },
+    { file: "packs/sea.mp3", label: "sea", desc: "море, страница поддержки", dur: "21 с", license: "CC BY-SA 4.0, Ganesh Mohan T" },
+    { file: "packs/siren-far.mp3", label: "siren-far", desc: "дальняя сирена, слой досье", dur: "15 с", license: "Public domain, lezer" },
+    { file: "packs/city-night.mp3", label: "city-night", desc: "улица в час ночи, база разделов мира", dur: "72 с", license: "CC BY-SA 4.0, Subhashish Panigrahi" }
+  ];
+
+  var soundBase = [
+    { file: "rain.mp3", label: "rain", desc: "дождь, старый базовый трек", dur: "48 с" },
+    { file: "paper.mp3", label: "paper", desc: "бумага и страницы, библиотека и главы", dur: "48 с" },
+    { file: "industry.mp3", label: "industry", desc: "промышленный фон, служебные страницы", dur: "48 с" },
+    { file: "neon.mp3", label: "neon", desc: "неон, галерея", dur: "48 с" },
+    { file: "signal.mp3", label: "signal", desc: "сигнал, страница автора", dur: "48 с" }
+  ];
+
+  var soundFx = [
+    ["click", "Клик кнопки"],
+    ["open", "Всплывашка — открыть"],
+    ["close", "Всплывашка — закрыть"],
+    ["page", "Клавиши — переход"],
+    ["toggle", "Переключатель"],
+    ["found", "Поиск — результат"],
+    ["error", "Ошибка"]
+  ];
+
+  var soundScenes = [
+    { key: "p1", track: "rain-heavy", layer: "none", label: "Часть 1 — дождь" },
+    { key: "p2", track: "machines", layer: "hum-low", label: "Часть 2 — машины и гул" },
+    { key: "p3", track: "rain-heavy", layer: "drone", label: "Часть 3 — дождь и дрон" },
+    { key: "dossier", track: "city-night", layer: "siren-far", label: "Досье — город и сирена" },
+    { key: "city", track: "city-night", layer: "none", label: "Мир — ночной город" },
+    { key: "sea", track: "sea", layer: "none", label: "Поддержка — море" }
+  ];
+
+  function soundRow(row) {
+    return '<div class="credit-row"><span class="credit-title">' + esc(row.label) + '</span><span class="meta">' + esc(row.desc) + ", " + esc(row.dur) + '</span><span class="meta">' + esc(row.license || "старый набор") + '</span><button class="filter-toggle" type="button" data-play="assets/audio/' + esc(row.file) + '" aria-pressed="false">Пуск</button></div>';
+  }
+
+  function ensureSound() {
+    var ss = window.SolSound;
+    if (!ss) return null;
+    var state = ss.getState ? ss.getState() : null;
+    if (state && !state.enabled) ss.setEnabled(true);
+    return ss;
+  }
+
+  function renderSounds() {
+    var packRows = soundPack.map(soundRow).join("");
+    var baseRows = soundBase.map(soundRow).join("");
+    var fxButtons = soundFx.map(function (item) {
+      return '<button class="filter-toggle" type="button" data-fx="' + item[0] + '">' + esc(item[1]) + "</button>";
+    }).join("");
+    var sceneButtons = soundScenes.map(function (item) {
+      return '<button class="filter-toggle" type="button" data-scene="' + item.key + '">' + esc(item.label) + "</button>";
+    }).join("");
+    var volume = window.SolSound && window.SolSound.getVolume ? Math.round(window.SolSound.getVolume() * 100) : 70;
+
+    main.innerHTML = pageHead("Архив / звук", "Проверка звука", "Все звуки архива на одной странице: сэмплы интерфейса, амбиенты и сцены из романа. Клик по кнопке звучит здесь же, без перехода.", ["10 файлов пака", "5 старых треков", "свободные лицензии", "без внешних запросов"]) +
+      '<section class="section" id="effects"><div class="wrap"><div class="section-head"><span class="num">01 / интерфейс</span><h2>Эффекты</h2></div><div class="note"><div><p class="meta">сэмплы пака</p><p class="meta">синтез WebAudio</p></div><div class="note-body"><p>Клик и бип всплывашки — сэмплы из пака, клавиши звучат при переходе по ссылкам архива. Переключатель, результат поиска и ошибка пока синтезируются тонами WebAudio. Если общий звук был выключен, кнопка включит его сама.</p><div class="sub-actions">' + fxButtons + '</div><p class="meta mt-16">Общая громкость — тот же регулятор, что на странице «Об авторе».</p><div class="volume-row"><label for="sound-volume">Громкость</label><input id="sound-volume" class="volume-slider" type="range" min="0" max="100" step="1" value="' + volume + '" data-volume aria-label="Общая громкость"><output id="sound-volume-value" class="volume-value" for="sound-volume" data-volume-value>' + volume + '%</output></div></div></div></div></section>' +
+      '<section class="section" id="pack"><div class="wrap"><div class="section-head"><span class="num">02 / библиотека</span><h2>Файлы</h2></div><div class="credit-list">' + packRows + baseRows + '</div><p class="meta mt-24">Пак лежит в assets/audio/packs, авторы и лицензии — в packs/CREDITS.md. «Пуск» играет файл целиком и превращается в «Стоп», одновременно играет один файл.</p></div></section>' +
+      '<section class="section" id="scenes"><div class="wrap"><div class="section-head"><span class="num">03 / сцены</span><h2>Амбиенты</h2></div><div class="note"><div><p class="meta">база</p><p class="meta">слой</p></div><div class="note-body"><p>Кнопка переключает фоновый трек страницы так же, как это делают главы и разделы: у части 3 дрон идёт поверх дождя, у части 2 гул под машинами, у досье дальняя сирена поверх ночного города. Фон играет циклом, пока не сменишь сцену или страницу.</p><div class="sub-actions">' + sceneButtons + "</div></div></div></div></section>";
+
+    var preview = null;
+    var previewButton = null;
+    function stopPreview() {
+      if (preview) {
+        preview.pause();
+        preview = null;
+      }
+      if (previewButton) {
+        previewButton.textContent = "Пуск";
+        previewButton.setAttribute("aria-pressed", "false");
+        previewButton = null;
+      }
+    }
+    main.querySelectorAll("[data-play]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (previewButton === button) {
+          stopPreview();
+          return;
+        }
+        stopPreview();
+        var el = new Audio(button.getAttribute("data-play"));
+        el.volume = 0.9;
+        el.addEventListener("ended", function () { if (preview === el) stopPreview(); });
+        el.addEventListener("error", function () { if (preview === el) stopPreview(); });
+        preview = el;
+        previewButton = button;
+        button.textContent = "Стоп";
+        button.setAttribute("aria-pressed", "true");
+        var promise = el.play();
+        if (promise && promise.catch) promise.catch(stopPreview);
+      });
+    });
+    main.querySelectorAll("[data-fx]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var ss = ensureSound();
+        if (ss) ss.effect(button.getAttribute("data-fx"));
+      });
+    });
+    main.querySelectorAll("[data-scene]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var scene = soundScenes.filter(function (item) { return item.key === button.getAttribute("data-scene"); })[0];
+        var ss = ensureSound();
+        if (scene && ss) ss.setTrack(scene.track, scene.layer);
+      });
+    });
+
+    document.title = "Проверка звука / Соляной протокол";
+  }
+
   /* Питч */
 
   function renderPitch() {
@@ -1710,6 +1829,7 @@
     else if (page === "gallery") renderGallery();
     else if (page === "about") renderAbout();
     else if (page === "support") renderSupport();
+    else if (page === "sounds") renderSounds();
     else if (page === "pitch") renderPitch();
     else if (page === "dossier") renderDossier();
     else notFound();

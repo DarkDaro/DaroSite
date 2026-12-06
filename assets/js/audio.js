@@ -72,6 +72,7 @@
       return "city-night";
     }
     if (page === "support") return "sea";
+    if (page === "sounds") return "rain-heavy";
     return "industry";
   }
 
