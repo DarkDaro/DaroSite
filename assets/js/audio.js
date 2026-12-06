@@ -9,6 +9,7 @@
   var TRACK_KEY = "sol-sound-track";
   var TIME_KEY = "sol-sound-time";
   var MUSIC_BASE = 0.18;
+  var LAYER_BASE = 0.1;
   var EFFECT_BASE = 0.09;
   var VOICE_BASE = 0.6;
   var DEFAULT_VOLUME = 0.7;
@@ -40,6 +41,9 @@
   var sampleBroken = {};
 
   var audio = null;
+  var ambient = null;
+  var ambientLayer = "none";
+  var ambientSrc = "";
   var button = null;
   var enabled = true;
   var currentTrack = "rain";
@@ -67,7 +71,14 @@
         page === "implants" || page === "weapons" || page === "map" || page === "graph" || page === "dossier") {
       return "city-night";
     }
+    if (page === "support") return "sea";
     return "industry";
+  }
+
+  /* Второй амбиент-слой: тихий фоновый звук поверх основного трека. */
+  function layerForPage(page) {
+    if (page === "dossier") return "siren-far";
+    return "none";
   }
 
   function readEnabled() {
@@ -96,6 +107,7 @@
   }
 
   function musicLevel() { return MUSIC_BASE * masterVolume; }
+  function layerLevel() { return LAYER_BASE * masterVolume; }
   function effectLevel() { return EFFECT_BASE * masterVolume; }
   function voiceLevel() { return VOICE_BASE * masterVolume; }
 
@@ -113,6 +125,7 @@
 
   function applyVolumes() {
     if (audio) audio.volume = enabled ? musicLevel() : 0;
+    if (ambient) ambient.volume = enabled && ambientLayer !== "none" ? layerLevel() : 0;
     if (fxGain && fxContext) {
       fxGain.gain.setTargetAtTime(effectLevel(), fxContext.currentTime, 0.015);
     }
@@ -185,6 +198,15 @@
     doc.addEventListener("touchstart", wake, true);
   }
 
+  function playAmbient() {
+    if (!ambient || ambientLayer === "none") return;
+    ambient.volume = layerLevel();
+    var promise = ambient.play();
+    if (promise && promise.catch) {
+      promise.catch(function () { /* автоплей ещё не разрешён — слой догонит при первом жесте */ });
+    }
+  }
+
   function play() {
     if (!audio || !enabled || masterVolume <= 0) return;
     var level = musicLevel();
@@ -200,10 +222,29 @@
       });
     }
     fadeTo(level, 1100);
+    playAmbient();
     if (button) button.classList.remove("is-blocked");
   }
 
-  function setTrack(name) {
+  function setLayer(name) {
+    var next = name && tracks[name] ? name : "none";
+    if (next === ambientLayer) return;
+    ambientLayer = next;
+    if (!ambient) return;
+    if (next === "none") {
+      ambient.pause();
+      return;
+    }
+    if (ambientSrc !== tracks[next]) {
+      ambientSrc = tracks[next];
+      ambient.src = ambientSrc;
+    }
+    if (enabled && masterVolume > 0) playAmbient();
+    else ambient.volume = 0;
+  }
+
+  function setTrack(name, layer) {
+    if (layer !== undefined) setLayer(layer);
     if (!tracks[name] || name === currentTrack) return;
     currentTrack = name;
     if (!audio) return;
@@ -221,9 +262,15 @@
       stopSpeech(false);
       fadeTo(0, 320);
       window.setTimeout(function () {
-        if (!enabled && audio) {
-          audio.volume = 0;
-          audio.pause();
+        if (!enabled) {
+          if (audio) {
+            audio.volume = 0;
+            audio.pause();
+          }
+          if (ambient) {
+            ambient.volume = 0;
+            ambient.pause();
+          }
         }
       }, 340);
     }
@@ -242,6 +289,7 @@
     if (doc.hidden) {
       saveState();
       audio.pause();
+      if (ambient) ambient.pause();
       stopSpeech(false);
     } else if (enabled) {
       play();
@@ -553,6 +601,7 @@
   function init() {
     button = doc.querySelector("[data-sound-toggle]");
     currentTrack = trackForPage(pageName());
+    ambientLayer = layerForPage(pageName());
     enabled = readEnabled();
     masterVolume = readVolume();
     updateButton();
@@ -564,6 +613,17 @@
     audio.setAttribute("aria-hidden", "true");
     audio.src = tracks[currentTrack] || tracks.rain;
     doc.body.appendChild(audio);
+
+    ambient = doc.createElement("audio");
+    ambient.preload = "auto";
+    ambient.loop = true;
+    ambient.volume = 0;
+    ambient.setAttribute("aria-hidden", "true");
+    if (ambientLayer !== "none") {
+      ambientSrc = tracks[ambientLayer];
+      ambient.src = ambientSrc;
+    }
+    doc.body.appendChild(ambient);
 
     audio.addEventListener("timeupdate", onTimeUpdate);
     audio.addEventListener("error", function () {
@@ -614,6 +674,7 @@
     toggle: function () { setEnabled(!enabled); },
     setEnabled: setEnabled,
     setTrack: setTrack,
+    setLayer: setLayer,
     effect: effect,
     speak: speak,
     stopVoice: function () { stopSpeech(true); },
@@ -625,6 +686,7 @@
       return {
         enabled: enabled,
         track: currentTrack,
+        layer: ambientLayer,
         src: audio ? audio.src : "",
         paused: audio ? audio.paused : true,
         volume: audio ? audio.volume : 0,
