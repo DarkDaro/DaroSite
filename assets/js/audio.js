@@ -579,14 +579,8 @@
 
     if (!target) return;
     if (target.matches("[data-sound-toggle]")) return;
-    if (target.matches("[data-open-menu], [data-open-search]")) {
-      effect("open");
-      return;
-    }
-    if (target.matches("[data-close-menu], [data-close-search]")) {
-      effect("close");
-      return;
-    }
+    /* Открытие и закрытие диалогов звучит в chrome.js — там видно и путь через Ctrl+K, Esc и подложку. */
+    if (target.matches("[data-open-menu], [data-open-search], [data-close-menu], [data-close-search]")) return;
     if (target.matches("button")) {
       effect("click");
       return;

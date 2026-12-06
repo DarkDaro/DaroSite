@@ -6,6 +6,10 @@
   var SITE = window.SITE;
   var doc = document;
 
+  function uiSound(name) {
+    if (window.SolSound && window.SolSound.effect) window.SolSound.effect(name);
+  }
+
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
@@ -283,11 +287,13 @@
       setFilter("all");
       hint.textContent = "Начните вводить. Стрелки и Enter работают.";
       window.setTimeout(function () { input.focus(); }, 30);
+      uiSound("open");
     }
 
     function close() {
       if (dialog.open) dialog.close();
       else dialog.removeAttribute("open");
+      uiSound("close");
     }
 
     function render(list) {
@@ -387,6 +393,7 @@
     });
     var closer = doc.querySelector("[data-close-search]");
     if (closer) closer.addEventListener("click", close);
+    dialog.addEventListener("cancel", close);
     dialog.addEventListener("click", function (event) {
       if (event.target === dialog) close();
     });
@@ -409,16 +416,19 @@
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
       opener.setAttribute("aria-expanded", "true");
+      uiSound("open");
     }
     function close() {
       if (dialog.open) dialog.close();
       else dialog.removeAttribute("open");
       opener.setAttribute("aria-expanded", "false");
+      uiSound("close");
     }
     opener.addEventListener("click", open);
     var closer = doc.querySelector("[data-close-menu]");
     if (closer) closer.addEventListener("click", close);
     dialog.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", close); });
+    dialog.addEventListener("cancel", close);
     dialog.addEventListener("click", function (event) {
       if (event.target === dialog) close();
     });
