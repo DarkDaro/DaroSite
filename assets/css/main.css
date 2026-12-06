@@ -4637,3 +4637,76 @@ html[data-layer="2"] .layer-badge { display: inline-flex; }
   .support-btn { transition: none; }
   .support-card:hover::after { animation: none; }
 }
+
+/* Машинка на главной: служебный ввод «Полотна-7» */
+
+.machine {
+  max-width: 560px;
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+}
+.machine-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.machine-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fog);
+}
+.machine-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.machine-tempo { display: inline-flex; gap: 6px; }
+.machine-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--bone-dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.machine-btn:hover,
+.machine-btn:focus-visible { border-color: var(--amber-line); color: var(--bone); }
+.machine-btn[aria-pressed="true"] { border-color: var(--amber-line); color: var(--amber); }
+.machine-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 96px;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--bone-dim);
+}
+.machine-line { display: block; overflow-wrap: anywhere; }
+.machine-line:nth-last-child(2) { color: var(--fog-dark); }
+.machine-line:last-child { color: var(--bone); }
+.machine-line:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 5px;
+  vertical-align: -0.15em;
+  background: var(--amber);
+  animation: machine-blink 1.1s steps(1) infinite;
+}
+@keyframes machine-blink { 50% { opacity: 0; } }
+
+@media (max-width: 680px) {
+  .machine-head { justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .machine-line:last-child::after { animation: none; }
+}

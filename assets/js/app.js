@@ -296,6 +296,135 @@
 
   /* Главная */
 
+  /* Машинка на главной: телетайп служебных строк с тиками. */
+
+  var MACHINE_KEY = "sol-machine";
+  var MACHINE_TEMPOS = [70, 100, 140];
+  var machineLines = [
+    "Дождь по расписанию: окно 04:20 — 06:05",
+    "Соль в вентиляции — в пределах нормы",
+    "Полотно активно, узел 12 отвечает",
+    "Допуск отозван: сектор Т-4",
+    "Точка впрыска 34 — под наблюдением",
+    "Дамба: стык двенадцать, стёкла целы",
+    "Тихий Свет: канал открыт до утра"
+  ];
+
+  function readMachineState() {
+    var def = { on: true, sound: true, tempo: 100 };
+    try {
+      var raw = window.localStorage.getItem(MACHINE_KEY);
+      if (!raw) return def;
+      var data = JSON.parse(raw);
+      return {
+        on: data.on !== false,
+        sound: data.sound !== false,
+        tempo: MACHINE_TEMPOS.indexOf(Number(data.tempo)) !== -1 ? Number(data.tempo) : 100
+      };
+    } catch (error) { return def; }
+  }
+
+  function writeMachineState(state) {
+    try { window.localStorage.setItem(MACHINE_KEY, JSON.stringify(state)); } catch (error) { /* без хранилища */ }
+  }
+
+  function initMachine() {
+    var box = main.querySelector("[data-machine]");
+    if (!box) return;
+    var screen = box.querySelector("[data-machine-screen]");
+    if (!screen) return;
+    var state = readMachineState();
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) state.on = false;
+    var lineIndex = Math.floor(Math.random() * machineLines.length);
+    var row = null;
+    var text = "";
+    var typed = 0;
+    var timer = 0;
+
+    function syncControls() {
+      var pauseBtn = box.querySelector("[data-machine-pause]");
+      var soundBtn = box.querySelector("[data-machine-sound]");
+      if (pauseBtn) {
+        pauseBtn.setAttribute("aria-pressed", state.on ? "false" : "true");
+        pauseBtn.textContent = state.on ? "пауза" : "пуск";
+      }
+      if (soundBtn) soundBtn.setAttribute("aria-pressed", state.sound ? "true" : "false");
+      box.querySelectorAll("[data-machine-tempo]").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", Number(btn.getAttribute("data-machine-tempo")) === state.tempo ? "true" : "false");
+      });
+    }
+
+    function typeNext() {
+      text = machineLines[lineIndex % machineLines.length];
+      lineIndex += 1;
+      typed = 0;
+      row = document.createElement("span");
+      row.className = "machine-line";
+      screen.appendChild(row);
+      while (screen.children.length > 4) screen.removeChild(screen.firstChild);
+      schedule();
+    }
+
+    function schedule() {
+      timer = window.setTimeout(step, state.tempo);
+    }
+
+    function step() {
+      timer = 0;
+      typed += 1;
+      row.textContent = text.slice(0, typed);
+      if (state.sound && window.SolSound) window.SolSound.effect("tick");
+      if (typed < text.length) schedule();
+      else timer = window.setTimeout(typeNext, 1500 + Math.round(Math.random() * 1300));
+    }
+
+    function start() {
+      if (timer || !state.on) return;
+      if (!row || typed >= text.length) typeNext();
+      else schedule();
+    }
+
+    function stop() {
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = 0;
+      }
+    }
+
+    box.addEventListener("click", function (event) {
+      var btn = event.target.closest("button");
+      if (!btn) return;
+      if (btn.hasAttribute("data-machine-pause")) {
+        state.on = !state.on;
+        writeMachineState(state);
+        if (state.on) start();
+        else stop();
+      } else if (btn.hasAttribute("data-machine-sound")) {
+        state.sound = !state.sound;
+        writeMachineState(state);
+      } else if (btn.hasAttribute("data-machine-tempo")) {
+        state.tempo = Number(btn.getAttribute("data-machine-tempo")) || 100;
+        writeMachineState(state);
+      } else return;
+      syncControls();
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    syncControls();
+    if (state.on) start();
+    else {
+      row = document.createElement("span");
+      row.className = "machine-line";
+      row.textContent = "Полотно-7: ввод приостановлен.";
+      screen.appendChild(row);
+    }
+  }
+
   function renderHome() {
     var first = SITE.chapters.filter(function (c) { return c.status === "опубликовано"; });
     var worldLinks = [
@@ -318,6 +447,20 @@
             '<h1 class="cover-title"><span>Соляной</span><span class="second">протокол</span></h1>' +
             '<div class="cover-sub"><span class="eyebrow">роман</span><span class="meta">Илья Верес</span><span class="meta">2026</span><span class="meta">демонстрационный материал</span></div>' +
             '<blockquote class="cover-epigraph">«Дождь идёт по расписанию. Соль не спрашивает.»<cite>Из служебной записки «Тихого Света»</cite></blockquote>' +
+            '<div class="machine" data-machine aria-label="Служебная машинка архива">' +
+              '<div class="machine-head"><span class="machine-title">Полотно-7 / служебный ввод</span>' +
+                '<span class="machine-tools">' +
+                  '<button class="machine-btn" type="button" data-machine-pause aria-pressed="false">пауза</button>' +
+                  '<button class="machine-btn" type="button" data-machine-sound aria-pressed="true">тики</button>' +
+                  '<span class="machine-tempo" role="group" aria-label="Темп печати">' +
+                    '<button class="machine-btn" type="button" data-machine-tempo="140" aria-pressed="false">0.7×</button>' +
+                    '<button class="machine-btn" type="button" data-machine-tempo="100" aria-pressed="true">1×</button>' +
+                    '<button class="machine-btn" type="button" data-machine-tempo="70" aria-pressed="false">1.4×</button>' +
+                  "</span>" +
+                "</span>" +
+              "</div>" +
+              '<div class="machine-screen" data-machine-screen aria-live="off"></div>' +
+            "</div>" +
           "</div>" +
           '<div class="cover-actions"><a class="link-arrow" href="book.html">Открыть книгу</a><a class="link-arrow" href="chapter.html?n=1">Читать первую главу</a></div>' +
           continueReadingBlock() +
@@ -363,6 +506,8 @@
       "</div></section>" +
 
       seamBlock(SITE.seams.home);
+
+    initMachine();
 
     document.title = "Соляной протокол. Библиотека автора";
   }
@@ -1251,6 +1396,7 @@
     ["open", "Всплывашка — открыть"],
     ["close", "Всплывашка — закрыть"],
     ["page", "Клавиши — переход"],
+    ["tick", "Тик машинки на главной"],
     ["toggle", "Переключатель"],
     ["found", "Поиск — результат"],
     ["error", "Ошибка"]

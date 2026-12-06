@@ -35,10 +35,11 @@
     click: "ui-click.mp3",
     open: "ui-popup.mp3",
     close: "ui-popup.mp3",
-    page: "keys.mp3"
+    page: "keys.mp3",
+    tick: "ui-click.mp3"
   };
   /* Тики машинки на главной — тот же клик, но заметно тише остальных эффектов. */
-  var SAMPLE_GAINS = { click: 1.8, open: 1.8, close: 1.8, page: 1.8 };
+  var SAMPLE_GAINS = { click: 1.8, open: 1.8, close: 1.8, page: 1.8, tick: 0.7 };
   var KEYS_LIMIT_MS = 1100;
   var sampleEls = {};
   var sampleBroken = {};
@@ -455,7 +456,9 @@
   function effect(name) {
     if (!enabled || masterVolume <= 0) return;
     if (playSample(name)) return;
-    if (name === "click") {
+    if (name === "tick") {
+      tone(1350, 0.025, { type: "square", gain: 0.02, end: 1100 });
+    } else if (name === "click") {
       tone(880, 0.055, { type: "triangle", gain: 0.075, end: 620 });
     } else if (name === "open") {
       tone(520, 0.12, { type: "sine", gain: 0.07, end: 760 });
