@@ -8,6 +8,8 @@
   var VOLUME_KEY = "sol-volume";
   var AMB_KEY = "sol-amb";
   var AMB_GAIN_KEY = "sol-amb-gain";
+  var MUSIC_GAIN_KEY = "sol-music-gain";
+  var FX_GAIN_KEY = "sol-fx-gain";
   var TRACK_KEY = "sol-sound-track";
   var TIME_KEY = "sol-sound-time";
   var MUSIC_BASE = 0.18;
@@ -62,6 +64,8 @@
   var masterVolume = DEFAULT_VOLUME;
   var ambEnabled = true;
   var ambGain = 1;
+  var musicBus = 1;
+  var fxScale = 1;
 
   function pageName() {
     if (doc.body && doc.body.dataset.page) return doc.body.dataset.page;
@@ -138,9 +142,22 @@
     try { window.localStorage.setItem(AMB_GAIN_KEY, String(value)); } catch (error) { /* без хранилища */ }
   }
 
-  function musicLevel() { return MUSIC_BASE * masterVolume; }
+  function readBusGain(key) {
+    try {
+      var stored = parseFloat(window.localStorage.getItem(key));
+      if (stored === 0) return 0;
+      if (isFinite(stored) && stored > 0 && stored <= 1.5) return stored;
+    } catch (error) { /* без хранилища */ }
+    return 1;
+  }
+
+  function writeBusGain(key, value) {
+    try { window.localStorage.setItem(key, String(value)); } catch (error) { /* без хранилища */ }
+  }
+
+  function musicLevel() { return MUSIC_BASE * musicBus * masterVolume; }
   function layerLevel() { return LAYER_BASE * ambGain * masterVolume; }
-  function effectLevel() { return EFFECT_BASE * masterVolume; }
+  function effectLevel() { return EFFECT_BASE * fxScale * masterVolume; }
   function voiceLevel() { return VOICE_BASE * masterVolume; }
 
   /* Настройки второго слоя: вкл/выкл и громкость слоя — независимо от общей громкости. */
@@ -161,6 +178,39 @@
     ambGain = Math.max(0, Math.min(1.5, value));
     writeAmbGain(ambGain);
     applyVolumes();
+    syncMixerControls();
+  }
+
+  /* Шины микшера: громкость фоновой музыки и эффектов — независимо от общей. */
+  function setMusicGain(value) {
+    value = Number(value);
+    if (!isFinite(value)) return;
+    musicBus = Math.max(0, Math.min(1.5, value));
+    writeBusGain(MUSIC_GAIN_KEY, musicBus);
+    applyVolumes();
+    if (enabled && masterVolume > 0 && musicBus > 0 && audio && audio.paused) play();
+    syncMixerControls();
+  }
+
+  function setFxGain(value) {
+    value = Number(value);
+    if (!isFinite(value)) return;
+    fxScale = Math.max(0, Math.min(1.5, value));
+    writeBusGain(FX_GAIN_KEY, fxScale);
+    applyVolumes();
+    syncMixerControls();
+  }
+
+  function syncMixerControls() {
+    [["musicBus", musicBus, "[data-music-gain]"], ["fxScale", fxScale, "[data-fx-gain]"], ["ambGain", ambGain, "[data-amb-gain]"]].forEach(function (pair) {
+      var percent = Math.round(pair[1] * 100);
+      doc.querySelectorAll(pair[2]).forEach(function (input) {
+        input.style.setProperty("--volume", percent + "%");
+        if (input.value !== String(percent)) input.value = String(percent);
+        var output = input.parentElement.querySelector("output");
+        if (output) output.textContent = percent + "%";
+      });
+    });
   }
 
   function syncVolumeControls() {
@@ -654,6 +704,8 @@
     masterVolume = readVolume();
     ambEnabled = readAmbEnabled();
     ambGain = readAmbGain();
+    musicBus = readBusGain(MUSIC_GAIN_KEY);
+    fxScale = readBusGain(FX_GAIN_KEY);
     updateButton();
 
     audio = doc.createElement("audio");
@@ -687,9 +739,17 @@
     window.addEventListener("beforeunload", saveState);
     doc.addEventListener("click", onDocumentClick);
     doc.addEventListener("input", function (event) {
-      var input = event.target.closest ? event.target.closest("[data-volume]") : null;
-      if (!input) return;
-      setVolume(Number(input.value) / 100);
+      var target = event.target;
+      if (!target.closest) return;
+      if (target.closest("[data-volume]")) {
+        setVolume(Number(target.value) / 100);
+      } else if (target.closest("[data-music-gain]")) {
+        setMusicGain(Number(target.value) / 100);
+      } else if (target.closest("[data-fx-gain]")) {
+        setFxGain(Number(target.value) / 100);
+      } else if (target.closest("[data-amb-gain]")) {
+        setAmbGain(Number(target.value) / 100);
+      }
     });
     doc.addEventListener("change", function (event) {
       var input = event.target.closest ? event.target.closest("[data-volume]") : null;
@@ -727,6 +787,9 @@
     setLayer: setLayer,
     setAmbEnabled: setAmbEnabled,
     setAmbGain: setAmbGain,
+    setMusicGain: setMusicGain,
+    setFxGain: setFxGain,
+    syncMixer: syncMixerControls,
     effect: effect,
     speak: speak,
     stopVoice: function () { stopSpeech(true); },
@@ -741,6 +804,8 @@
         layer: ambientLayer,
         ambEnabled: ambEnabled,
         ambGain: ambGain,
+        musicGain: musicBus,
+        fxGain: fxScale,
         layerVolume: layerLevel(),
         src: audio ? audio.src : "",
         paused: audio ? audio.paused : true,

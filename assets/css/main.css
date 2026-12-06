@@ -2360,7 +2360,8 @@ table.data tr:hover td { background: rgba(79, 232, 255, 0.035); }
 
 .lightbox,
 .search-dialog,
-.menu-dialog {
+.menu-dialog,
+.mixer-dialog {
   background:
     radial-gradient(600px 400px at 80% 0%, rgba(255, 61, 154, 0.08), transparent 60%),
     rgba(5, 9, 16, 0.97);
@@ -3006,7 +3007,8 @@ table.data tr:hover td { background: rgba(198, 255, 74, 0.035); }
 
 .lightbox,
 .search-dialog,
-.menu-dialog {
+.menu-dialog,
+.mixer-dialog {
   background:
     radial-gradient(600px 400px at 80% 0%, rgba(255, 46, 136, 0.08), transparent 60%),
     radial-gradient(520px 380px at 10% 100%, rgba(198, 255, 74, 0.05), transparent 60%),
@@ -4710,3 +4712,41 @@ html[data-layer="2"] .layer-badge { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) {
   .machine-line:last-child::after { animation: none; }
 }
+
+/* Микшер в шапке: громкости и темы */
+
+.mixer-dialog { width: min(460px, calc(100vw - 20px)); margin-top: 7vh; }
+.mixer-dialog .dialog-body { display: grid; gap: 16px; }
+.mixer-dialog .volume-row { margin: 0; }
+.mixer-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mixer-theme { display: grid; gap: 6px; }
+.mixer-theme label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fog);
+}
+.mixer-theme select {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+  color: var(--bone-dim);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.mixer-theme select:focus-visible { outline: 1px solid var(--amber-line); }
+
+@media (max-width: 640px) {
+  .mixer-themes { grid-template-columns: 1fr; }
+}
+
+/* Темы страницы: оттенки фона архива */
+
+:root[data-page-theme="polotno"] { --ink: #0d0b07; --ink-2: #13100a; --ink-3: #181410; }
+:root[data-page-theme="sol"] { --ink: #070c0f; --ink-2: #0b1216; --ink-3: #0f181d; }
+
+/* Тема интерфейса: акцент кнопок и ссылок */
+
+:root[data-ui-theme="steel"] { --amber: #9fb6bd; --amber-dim: #7d949b; --amber-line: rgba(159, 182, 189, 0.45); }
+:root[data-ui-theme="copper"] { --amber: #c98a5e; --amber-dim: #a26f49; --amber-line: rgba(201, 138, 94, 0.45); }

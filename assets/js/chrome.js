@@ -95,6 +95,10 @@
             '<svg class="sound-icon sound-icon--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="m16 9 5 5"></path><path d="m21 9-5 5"></path></svg>' +
             '<span class="sound-label">Звук</span>' +
           "</button>" +
+          '<button class="search-open mixer-open" type="button" data-open-mixer aria-label="Открыть микшер звука и темы">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M17 6h3M4 12h2M10 12h10M4 18h10M18 18h2"></path><circle cx="14.5" cy="6" r="2"></circle><circle cx="8" cy="12" r="2"></circle><circle cx="16" cy="18" r="2"></circle></svg>' +
+            '<span>Микшер</span>' +
+          "</button>" +
           '<button class="layer-toggle" type="button" data-layer-toggle aria-pressed="false" title="Показать служебные пометки">' +
             '<span class="dot" aria-hidden="true"></span><span class="layer-label">Слой 2</span>' +
           "</button>" +
@@ -148,6 +152,21 @@
           nav.map(function (item) { return '<a href="' + item.href + '">' + esc(item.label) + "<span>перейти</span></a>"; }).join("") +
         "</nav>" +
         '<p class="meta menu-note">Второй контур: служебные пометки поверх основного текста. Страница меняет фон и подсветку, проявляются швы. Включается кнопкой «Слой 2» в шапке.</p>' +
+      "</div>" +
+    "</dialog>" +
+    '<dialog class="mixer-dialog" id="mixer-dialog" aria-label="Микшер звука и темы">' +
+      '<div class="dialog-head"><span class="dialog-title">Микшер архива</span><button class="dialog-close" type="button" data-close-mixer aria-label="Закрыть микшер">×</button></div>' +
+      '<div class="dialog-body mixer-body">' +
+        '<p class="meta">Громкости и темы архива. Настройки запоминаются в браузере и действуют на всех страницах.</p>' +
+        '<div class="volume-row"><label for="mix-master">Общая</label><input id="mix-master" class="volume-slider" type="range" min="0" max="100" step="1" value="70" data-volume aria-label="Общая громкость"><output class="volume-value" for="mix-master" data-volume-value>70%</output></div>' +
+        '<div class="volume-row"><label for="mix-music">Фоновая музыка</label><input id="mix-music" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-music-gain aria-label="Громкость фоновой музыки"><output class="volume-value" for="mix-music" data-music-gain-value>100%</output></div>' +
+        '<div class="volume-row"><label for="mix-fx">Эффекты</label><input id="mix-fx" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-fx-gain aria-label="Громкость эффектов"><output class="volume-value" for="mix-fx" data-fx-gain-value>100%</output></div>' +
+        '<div class="volume-row"><label for="mix-amb">Дождь и город</label><input id="mix-amb" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-amb-gain aria-label="Громкость второго слоя"><output class="volume-value" for="mix-amb" data-amb-gain-value>100%</output></div>' +
+        '<p class="meta">«Дождь и город» — второй слой поверх базы: гул под машинами, дрон, сирена. Вкл-выкл слоя — на странице «Проверка звука».</p>' +
+        '<div class="mixer-themes">' +
+          '<div class="mixer-theme"><label for="mix-page-theme">Тема страницы</label><select id="mix-page-theme" data-page-theme><option value="archive">Архив</option><option value="polotno">Полотно</option><option value="sol">Соль</option></select></div>' +
+          '<div class="mixer-theme"><label for="mix-ui-theme">Тема интерфейса</label><select id="mix-ui-theme" data-ui-theme><option value="gold">Золото</option><option value="steel">Сталь</option><option value="copper">Медь</option></select></div>' +
+        "</div>" +
       "</div>" +
     "</dialog>";
   }
@@ -434,6 +453,84 @@
     });
   }
 
+  /* Темы страницы и интерфейса: применяются к <html>, хранятся в localStorage. */
+
+  function readTheme(key, fallback) {
+    try {
+      var stored = window.localStorage.getItem(key);
+      if (stored) return stored;
+    } catch (error) { /* без хранилища */ }
+    return fallback;
+  }
+
+  function writeTheme(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (error) { /* без хранилища */ }
+  }
+
+  function applyThemes() {
+    doc.documentElement.dataset.pageTheme = readTheme("sol-page-theme", "archive");
+    doc.documentElement.dataset.uiTheme = readTheme("sol-ui-theme", "gold");
+  }
+
+  function initMixer() {
+    applyThemes();
+    var dialog = doc.getElementById("mixer-dialog");
+    var opener = doc.querySelector("[data-open-mixer]");
+    if (!dialog || !opener) return;
+
+    function sync() {
+      var ss = window.SolSound;
+      if (!ss || !ss.getState) return;
+      var state = ss.getState();
+      [["masterVolume", "[data-volume]"], ["musicGain", "[data-music-gain]"], ["fxGain", "[data-fx-gain]"], ["ambGain", "[data-amb-gain]"]].forEach(function (pair) {
+        var input = dialog.querySelector(pair[1]);
+        if (!input) return;
+        var percent = Math.round((state[pair[0]] || 0) * 100);
+        input.style.setProperty("--volume", percent + "%");
+        if (input.value !== String(percent)) input.value = String(percent);
+        var output = input.parentElement.querySelector("output");
+        if (output) output.textContent = percent + "%";
+      });
+      var pageSelect = dialog.querySelector("[data-page-theme]");
+      var uiSelect = dialog.querySelector("[data-ui-theme]");
+      if (pageSelect && pageSelect.value !== doc.documentElement.dataset.pageTheme) pageSelect.value = doc.documentElement.dataset.pageTheme;
+      if (uiSelect && uiSelect.value !== doc.documentElement.dataset.uiTheme) uiSelect.value = doc.documentElement.dataset.uiTheme;
+    }
+
+    function open() {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+      sync();
+      uiSound("open");
+    }
+    function close() {
+      if (dialog.open) dialog.close();
+      else dialog.removeAttribute("open");
+      uiSound("close");
+    }
+
+    opener.addEventListener("click", open);
+    var closer = doc.querySelector("[data-close-mixer]");
+    if (closer) closer.addEventListener("click", close);
+    dialog.addEventListener("cancel", close);
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) close();
+    });
+    dialog.addEventListener("change", function (event) {
+      var pageSelect = event.target.closest ? event.target.closest("[data-page-theme]") : null;
+      var uiSelect = event.target.closest ? event.target.closest("[data-ui-theme]") : null;
+      if (pageSelect) {
+        doc.documentElement.dataset.pageTheme = pageSelect.value;
+        writeTheme("sol-page-theme", pageSelect.value);
+        uiSound("toggle");
+      } else if (uiSelect) {
+        doc.documentElement.dataset.uiTheme = uiSelect.value;
+        writeTheme("sol-ui-theme", uiSelect.value);
+        uiSound("toggle");
+      }
+    });
+  }
+
   function initScrollToTop() {
     var button = doc.getElementById("scroll-top-btn");
     if (!button) return;
@@ -523,6 +620,7 @@
   buildHeader();
   initSearch();
   initMenu();
+  initMixer();
   initScrollToTop();
   initLayer();
 })();
