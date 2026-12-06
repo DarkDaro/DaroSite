@@ -6,6 +6,8 @@
   var doc = document;
   var STORAGE_KEY = "sol-sound";
   var VOLUME_KEY = "sol-volume";
+  var AMB_KEY = "sol-amb";
+  var AMB_GAIN_KEY = "sol-amb-gain";
   var TRACK_KEY = "sol-sound-track";
   var TIME_KEY = "sol-sound-time";
   var MUSIC_BASE = 0.18;
@@ -35,7 +37,8 @@
     close: "ui-popup.mp3",
     page: "keys.mp3"
   };
-  var SAMPLE_GAIN = 1.8;
+  /* Тики машинки на главной — тот же клик, но заметно тише остальных эффектов. */
+  var SAMPLE_GAINS = { click: 1.8, open: 1.8, close: 1.8, page: 1.8 };
   var KEYS_LIMIT_MS = 1100;
   var sampleEls = {};
   var sampleBroken = {};
@@ -56,6 +59,8 @@
   var speaking = false;
   var voice = null;
   var masterVolume = DEFAULT_VOLUME;
+  var ambEnabled = true;
+  var ambGain = 1;
 
   function pageName() {
     if (doc.body && doc.body.dataset.page) return doc.body.dataset.page;
@@ -107,10 +112,55 @@
     try { window.localStorage.setItem(VOLUME_KEY, String(value)); } catch (error) { /* без хранилища */ }
   }
 
+  function readAmbEnabled() {
+    try {
+      var stored = window.localStorage.getItem(AMB_KEY);
+      if (stored === "0") return false;
+      if (stored === "1") return true;
+    } catch (error) { /* без хранилища */ }
+    return true;
+  }
+
+  function writeAmbEnabled(value) {
+    try { window.localStorage.setItem(AMB_KEY, value ? "1" : "0"); } catch (error) { /* без хранилища */ }
+  }
+
+  function readAmbGain() {
+    try {
+      var stored = parseFloat(window.localStorage.getItem(AMB_GAIN_KEY));
+      if (isFinite(stored) && stored > 0 && stored <= 1.5) return stored;
+    } catch (error) { /* без хранилища */ }
+    return 1;
+  }
+
+  function writeAmbGain(value) {
+    try { window.localStorage.setItem(AMB_GAIN_KEY, String(value)); } catch (error) { /* без хранилища */ }
+  }
+
   function musicLevel() { return MUSIC_BASE * masterVolume; }
-  function layerLevel() { return LAYER_BASE * masterVolume; }
+  function layerLevel() { return LAYER_BASE * ambGain * masterVolume; }
   function effectLevel() { return EFFECT_BASE * masterVolume; }
   function voiceLevel() { return VOICE_BASE * masterVolume; }
+
+  /* Настройки второго слоя: вкл/выкл и громкость слоя — независимо от общей громкости. */
+  function setAmbEnabled(value) {
+    ambEnabled = !!value;
+    writeAmbEnabled(ambEnabled);
+    if (!ambient) return;
+    if (ambEnabled && enabled && masterVolume > 0 && ambientLayer !== "none") playAmbient();
+    else if (!ambEnabled) {
+      ambient.volume = 0;
+      ambient.pause();
+    }
+  }
+
+  function setAmbGain(value) {
+    value = Number(value);
+    if (!isFinite(value)) return;
+    ambGain = Math.max(0, Math.min(1.5, value));
+    writeAmbGain(ambGain);
+    applyVolumes();
+  }
 
   function syncVolumeControls() {
     var percent = Math.round(masterVolume * 100);
@@ -126,7 +176,7 @@
 
   function applyVolumes() {
     if (audio) audio.volume = enabled ? musicLevel() : 0;
-    if (ambient) ambient.volume = enabled && ambientLayer !== "none" ? layerLevel() : 0;
+    if (ambient) ambient.volume = enabled && ambEnabled && ambientLayer !== "none" ? layerLevel() : 0;
     if (fxGain && fxContext) {
       fxGain.gain.setTargetAtTime(effectLevel(), fxContext.currentTime, 0.015);
     }
@@ -200,7 +250,7 @@
   }
 
   function playAmbient() {
-    if (!ambient || ambientLayer === "none") return;
+    if (!ambient || ambientLayer === "none" || !ambEnabled) return;
     ambient.volume = layerLevel();
     var promise = ambient.play();
     if (promise && promise.catch) {
@@ -240,7 +290,7 @@
       ambientSrc = tracks[next];
       ambient.src = ambientSrc;
     }
-    if (enabled && masterVolume > 0) playAmbient();
+    if (enabled && ambEnabled && masterVolume > 0) playAmbient();
     else ambient.volume = 0;
   }
 
@@ -390,7 +440,7 @@
       doc.body.appendChild(el);
     }
     try { el.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
-    el.volume = Math.min(1, effectLevel() * SAMPLE_GAIN);
+    el.volume = Math.min(1, effectLevel() * (SAMPLE_GAINS[name] || 1.8));
     var promise = el.play();
     if (promise && promise.catch) {
       promise.catch(function () { /* автоплей ещё не разрешён — остаётся синтез при следующем вызове */ });
@@ -599,6 +649,8 @@
     ambientLayer = layerForPage(pageName());
     enabled = readEnabled();
     masterVolume = readVolume();
+    ambEnabled = readAmbEnabled();
+    ambGain = readAmbGain();
     updateButton();
 
     audio = doc.createElement("audio");
@@ -670,6 +722,8 @@
     setEnabled: setEnabled,
     setTrack: setTrack,
     setLayer: setLayer,
+    setAmbEnabled: setAmbEnabled,
+    setAmbGain: setAmbGain,
     effect: effect,
     speak: speak,
     stopVoice: function () { stopSpeech(true); },
@@ -682,6 +736,9 @@
         enabled: enabled,
         track: currentTrack,
         layer: ambientLayer,
+        ambEnabled: ambEnabled,
+        ambGain: ambGain,
+        layerVolume: layerLevel(),
         src: audio ? audio.src : "",
         paused: audio ? audio.paused : true,
         volume: audio ? audio.volume : 0,

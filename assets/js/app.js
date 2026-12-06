@@ -1287,11 +1287,14 @@
       return '<button class="filter-toggle" type="button" data-scene="' + item.key + '">' + esc(item.label) + "</button>";
     }).join("");
     var volume = window.SolSound && window.SolSound.getVolume ? Math.round(window.SolSound.getVolume() * 100) : 70;
+    var ambState = window.SolSound && window.SolSound.getState ? window.SolSound.getState() : null;
+    var ambPercent = Math.round((ambState && ambState.ambGain ? ambState.ambGain : 1) * 100);
 
     main.innerHTML = pageHead("Архив / звук", "Проверка звука", "Все звуки архива на одной странице: сэмплы интерфейса, амбиенты и сцены из романа. Клик по кнопке звучит здесь же, без перехода.", ["10 файлов пака", "5 старых треков", "свободные лицензии", "без внешних запросов"]) +
       '<section class="section" id="effects"><div class="wrap"><div class="section-head"><span class="num">01 / интерфейс</span><h2>Эффекты</h2></div><div class="note"><div><p class="meta">сэмплы пака</p><p class="meta">синтез WebAudio</p></div><div class="note-body"><p>Клик и бип всплывашки — сэмплы из пака, клавиши звучат при переходе по ссылкам архива. Переключатель, результат поиска и ошибка пока синтезируются тонами WebAudio. Если общий звук был выключен, кнопка включит его сама.</p><div class="sub-actions">' + fxButtons + '</div><p class="meta mt-16">Общая громкость — тот же регулятор, что на странице «Об авторе».</p><div class="volume-row"><label for="sound-volume">Громкость</label><input id="sound-volume" class="volume-slider" type="range" min="0" max="100" step="1" value="' + volume + '" data-volume aria-label="Общая громкость"><output id="sound-volume-value" class="volume-value" for="sound-volume" data-volume-value>' + volume + '%</output></div></div></div></div></section>' +
       '<section class="section" id="pack"><div class="wrap"><div class="section-head"><span class="num">02 / библиотека</span><h2>Файлы</h2></div><div class="credit-list">' + packRows + baseRows + '</div><p class="meta mt-24">Пак лежит в assets/audio/packs, авторы и лицензии — в packs/CREDITS.md. «Пуск» играет файл целиком и превращается в «Стоп», одновременно играет один файл.</p></div></section>' +
-      '<section class="section" id="scenes"><div class="wrap"><div class="section-head"><span class="num">03 / сцены</span><h2>Амбиенты</h2></div><div class="note"><div><p class="meta">база</p><p class="meta">слой</p></div><div class="note-body"><p>Кнопка переключает фоновый трек страницы так же, как это делают главы и разделы: у части 3 дрон идёт поверх дождя, у части 2 гул под машинами, у досье дальняя сирена поверх ночного города. Фон играет циклом, пока не сменишь сцену или страницу.</p><div class="sub-actions">' + sceneButtons + "</div></div></div></div></section>";
+      '<section class="section" id="scenes"><div class="wrap"><div class="section-head"><span class="num">03 / сцены</span><h2>Амбиенты</h2></div><div class="note"><div><p class="meta">база</p><p class="meta">слой</p></div><div class="note-body"><p>Кнопка переключает фоновый трек страницы так же, как это делают главы и разделы: у части 3 дрон идёт поверх дождя, у части 2 гул под машинами, у досье дальняя сирена поверх ночного города. Фон играет циклом, пока не сменишь сцену или страницу.</p><div class="sub-actions">' + sceneButtons + "</div></div></div></div></section>" +
+      '<section class="section" id="layer"><div class="wrap"><div class="section-head"><span class="num">04 / слой</span><h2>Второй слой амбиента</h2></div><div class="note"><div><p class="meta">вкл / выкл</p><p class="meta">громкость слоя</p></div><div class="note-body"><p>Второй слой — тихий звук поверх базы: гул под машинами, дрон под дождём, сирена в досье. Слой можно выключить совсем или сделать громче и тише независимо от общей громкости — например, оставить только дождь. Настройка запоминается в браузере и действует на всех страницах архива.</p><div class="sub-actions"><button class="filter-toggle" type="button" data-amb-toggle>Слой: вкл</button></div><p class="meta mt-16">Громкость слоя, 0 — 150%.</p><div class="volume-row"><label for="amb-gain">Слой</label><input id="amb-gain" class="volume-slider" type="range" min="0" max="150" step="5" value="' + ambPercent + '" data-amb-gain aria-label="Громкость второго слоя"><output id="amb-gain-value" class="volume-value" for="amb-gain" data-amb-gain-value>' + ambPercent + '%</output></div></div></div></div></section>';
 
     var preview = null;
     var previewButton = null;
@@ -1338,6 +1341,35 @@
         if (scene && ss) ss.setTrack(scene.track, scene.layer);
       });
     });
+
+    function syncAmbControls() {
+      var state = window.SolSound && window.SolSound.getState ? window.SolSound.getState() : null;
+      if (!state) return;
+      var toggle = main.querySelector("[data-amb-toggle]");
+      if (toggle) {
+        toggle.textContent = "Слой: " + (state.ambEnabled ? "вкл" : "выкл");
+        toggle.setAttribute("aria-pressed", state.ambEnabled ? "true" : "false");
+      }
+      var percent = Math.round(state.ambGain * 100);
+      var input = main.querySelector("[data-amb-gain]");
+      if (input && input.value !== String(percent)) input.value = String(percent);
+      var output = main.querySelector("[data-amb-gain-value]");
+      if (output) output.textContent = percent + "%";
+    }
+    main.querySelectorAll("[data-amb-toggle]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var state = window.SolSound.getState();
+        window.SolSound.setAmbEnabled(!state.ambEnabled);
+        syncAmbControls();
+      });
+    });
+    main.querySelectorAll("[data-amb-gain]").forEach(function (input) {
+      input.addEventListener("input", function () {
+        window.SolSound.setAmbGain(Number(input.value) / 100);
+        syncAmbControls();
+      });
+    });
+    syncAmbControls();
 
     document.title = "Проверка звука / Соляной протокол";
   }
