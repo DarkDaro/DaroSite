@@ -475,7 +475,7 @@
     var part = SITE.parts[chapter.part - 1];
     document.body.dataset.part = String(chapter.part);
     if (window.SolSound && window.SolSound.setTrack) {
-      window.SolSound.setTrack(chapter.part === 2 ? "industry" : chapter.part === 3 ? "signal" : "rain");
+      window.SolSound.setTrack(chapter.part === 2 ? "machines" : chapter.part === 3 ? "drone" : "rain-heavy");
     }
     var text = chapter.text;
     var prev = findChapter(n - 1);

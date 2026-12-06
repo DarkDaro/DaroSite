@@ -17,8 +17,27 @@
     paper: "assets/audio/paper.mp3",
     industry: "assets/audio/industry.mp3",
     neon: "assets/audio/neon.mp3",
-    signal: "assets/audio/signal.mp3"
+    signal: "assets/audio/signal.mp3",
+    "rain-heavy": "assets/audio/packs/rain-heavy.mp3",
+    "city-night": "assets/audio/packs/city-night.mp3",
+    drone: "assets/audio/packs/drone.mp3",
+    machines: "assets/audio/packs/machines.mp3",
+    "hum-low": "assets/audio/packs/hum-low.mp3",
+    sea: "assets/audio/packs/sea.mp3",
+    "siren-far": "assets/audio/packs/siren-far.mp3"
   };
+
+  var SAMPLE_BASE = "assets/audio/packs/";
+  var SAMPLES = {
+    click: "ui-click.mp3",
+    open: "ui-popup.mp3",
+    close: "ui-popup.mp3",
+    page: "keys.mp3"
+  };
+  var SAMPLE_GAIN = 1.8;
+  var KEYS_LIMIT_MS = 1100;
+  var sampleEls = {};
+  var sampleBroken = {};
 
   var audio = null;
   var button = null;
@@ -40,10 +59,14 @@
   }
 
   function trackForPage(page) {
-    if (page === "home") return "rain";
+    if (page === "home") return "rain-heavy";
     if (page === "library" || page === "book" || page === "chapter") return "paper";
     if (page === "gallery") return "neon";
     if (page === "about") return "signal";
+    if (page === "world" || page === "characters" || page === "locations" || page === "corporations" ||
+        page === "implants" || page === "weapons" || page === "map" || page === "graph" || page === "dossier") {
+      return "city-night";
+    }
     return "industry";
   }
 
@@ -301,8 +324,38 @@
     src.start();
   }
 
+  function playSample(name) {
+    var file = SAMPLES[name];
+    if (!file) return false;
+    if (sampleBroken[name]) return false;
+    var el = sampleEls[name];
+    if (!el) {
+      el = doc.createElement("audio");
+      el.preload = "auto";
+      el.setAttribute("aria-hidden", "true");
+      el.src = SAMPLE_BASE + file;
+      el.addEventListener("error", function () {
+        sampleBroken[name] = true;
+      });
+      sampleEls[name] = el;
+      doc.body.appendChild(el);
+    }
+    try { el.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
+    el.volume = Math.min(1, effectLevel() * SAMPLE_GAIN);
+    var promise = el.play();
+    if (promise && promise.catch) {
+      promise.catch(function () { /* автоплей ещё не разрешён — остаётся синтез при следующем вызове */ });
+    }
+    if (name === "page") {
+      if (el._stopTimer) window.clearTimeout(el._stopTimer);
+      el._stopTimer = window.setTimeout(function () { el.pause(); }, KEYS_LIMIT_MS);
+    }
+    return true;
+  }
+
   function effect(name) {
     if (!enabled || masterVolume <= 0) return;
+    if (playSample(name)) return;
     if (name === "click") {
       tone(880, 0.055, { type: "triangle", gain: 0.075, end: 620 });
     } else if (name === "open") {
