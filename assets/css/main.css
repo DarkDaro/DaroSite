@@ -3206,6 +3206,11 @@ table.data tr:hover td { background: rgba(198, 255, 74, 0.035); }
   .section-head h2 { max-width: 20ch; }
 }
 
+@media (max-width: 768px) {
+  /* Тап-таргет машинки на главной: 44px по высоте на телефоне и планшете. */
+  .machine-btn { min-height: 44px; min-width: 44px; }
+}
+
 @media (max-width: 680px) {
   .brand-mark { font-size: 17px; }
   .cover-title { font-size: clamp(2.5rem, 11.6vw, 3.8rem); }
@@ -3535,15 +3540,14 @@ body::after {
 @media (max-width: 380px) {
   .brand-mark { font-size: 13px; }
   .header-tools { gap: 5px; }
-  /* Подписи инструментов не влезают: остаются иконки, aria-label сохранён в разметке. */
+  /* Инструменты шапки не влезают в один ряд с брендом: подписи заменяются
+     иконками (aria-label сохранён в разметке), ряд переносится на вторую строку,
+     таргеты остаются 44px. */
   .search-open span,
   .search-open kbd,
   .mixer-open span,
   .sound-label { display: none; }
-  .header-tools .search-open,
-  .header-tools .sound-toggle,
-  .header-tools .layer-toggle,
-  .header-tools .menu-toggle { min-width: 40px; min-height: 40px; }
+  .header-inner { flex-wrap: wrap; }
 }
 
 @media (max-width: 360px) {
