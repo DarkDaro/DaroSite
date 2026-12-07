@@ -78,9 +78,11 @@
     if (page === "gallery") return "neon";
     if (page === "about") return "signal";
     if (page === "world" || page === "characters" || page === "locations" || page === "corporations" ||
-        page === "implants" || page === "weapons" || page === "map" || page === "graph" || page === "dossier") {
+        page === "implants" || page === "weapons" || page === "map" || page === "graph" || page === "dossier" ||
+        page === "glossary" || page === "timeline") {
       return "city-night";
     }
+    if (page === "publishers" || page === "pitch") return "paper";
     if (page === "support") return "sea";
     if (page === "sounds") return "rain-heavy";
     return "industry";
