@@ -4775,3 +4775,29 @@ html[data-layer="2"] .layer-badge { display: inline-flex; }
   .mixer-open span,
   .sound-toggle .sound-label { display: none; }
 }
+
+/* Словарь: панель букв и отступы между ссылками термина */
+
+.glossary-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 30px;
+}
+.glossary-letters a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--fog);
+  text-decoration: none;
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+.glossary-letters a:hover { border-color: var(--amber); color: var(--bone); }
+.glossary-letters a span { font-size: 9px; color: var(--fog-dark); }
+.part-block[id] { scroll-margin-top: calc(var(--header-h) + 20px); }
+.glossary-item .link-quiet + .link-quiet { margin-left: 18px; }

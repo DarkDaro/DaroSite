@@ -813,12 +813,16 @@
       var letter = String(item.term).charAt(0).toUpperCase();
       (letters[letter] = letters[letter] || []).push({ item: item, index: i + 1 });
     });
-    var groups = Object.keys(letters).sort(function (a, b) { return a.localeCompare(b, "ru"); }).map(function (letter) {
-      return '<div class="part-block"><div class="part-head"><h3>' + esc(letter) + '</h3><span class="meta">' + letters[letter].length + " " + U.plural(letters[letter].length, ["термин", "термина", "терминов"]) + "</span></div>" +
-        '<div class="glossary">' + letters[letter].map(function (entry) {
+    var sortedLetters = Object.keys(letters).sort(function (a, b) { return a.localeCompare(b, "ru"); });
+    var letterBar = '<nav class="glossary-letters" aria-label="Быстрый переход по буквам">' + sortedLetters.map(function (letter) {
+      return '<a href="#letter-' + letter + '">' + letter + "<span>" + letters[letter].length + "</span></a>";
+    }).join("") + "</nav>";
+    var groups = sortedLetters.map(function (letter) {
+      return '<div class="part-block" id="letter-' + letter + '"><div class="part-head"><h3>' + esc(letter) + '</h3><span class="meta">' + letters[letter].length + " " + U.plural(letters[letter].length, ["термин", "термина", "терминов"]) + "</span></div>" +
+        '<div class="glossary">' + letters[letter].map(function (entry, li) {
           var item = entry.item;
           var found = findEntity(item.link);
-          return '<article class="glossary-item" id="term-' + entry.index + '"><span class="meta">' + pad(entry.index) + '</span><div><h3>' + esc(item.term) + '</h3><p>' + esc(item.text) + "</p>" +
+          return '<article class="glossary-item" id="term-' + entry.index + '"><span class="meta">' + pad(li + 1) + '</span><div><h3>' + esc(item.term) + '</h3><p>' + esc(item.text) + "</p>" +
             (found ? '<a class="link-quiet" href="' + U.dossierUrl(item.link) + '">' + esc(found.item.name) + "</a>" : "") +
             (item.chapters && item.chapters.length ? '<a class="link-quiet" href="' + U.chapterUrl(item.chapters[0]) + '">Глава ' + item.chapters[0] + "</a>" : "") + "</div></article>";
         }).join("") + "</div></div>";
@@ -830,7 +834,7 @@
         '<a class="world-cat" href="timeline.html"><span class="num">02</span><h3>Хронология</h3><span class="meta">события по дням</span></a>' +
         '<a class="world-cat" href="map.html"><span class="num">03</span><h3>Карта</h3><span class="meta">интерактивная схема</span></a></div>' +
       "</div></section>" +
-      '<section class="section" id="terms"><div class="wrap">' + sectionHead("00 / словарь", "Термины по алфавиту") + groups + "</div></section>" +
+      '<section class="section" id="terms"><div class="wrap">' + sectionHead("00 / словарь", "Термины по алфавиту") + letterBar + groups + "</div></section>" +
       seamBlock(SITE.seams.world);
     document.title = "Словарь / Соляной протокол";
   }
