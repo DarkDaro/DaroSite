@@ -123,7 +123,9 @@
     if (page === "404") return "station";
     if (page === "publishers" || page === "pitch") return "paper";
     if (page === "support") return "sea";
-    if (page === "sounds") return "rain-heavy";
+    /* Стенд звука: тема не запускается сама, чтобы не мешала проверке
+       эффектов; темы включаются явно кнопками «Пуск» и сценами. */
+    if (page === "sounds") return "";
     return "industry";
   }
 
@@ -369,7 +371,7 @@
   }
 
   function play() {
-    if (!audio || !enabled || masterVolume <= 0) return;
+    if (!audio || !enabled || masterVolume <= 0 || !currentTrack || !tracks[currentTrack]) return;
     var level = musicLevel();
     audio.volume = level * 0.75;
     var promise = audio.play();
@@ -797,7 +799,7 @@
     audio.loop = true;
     audio.volume = 0;
     audio.setAttribute("aria-hidden", "true");
-    audio.src = tracks[currentTrack] || tracks.rain;
+    if (currentTrack && tracks[currentTrack]) audio.src = tracks[currentTrack];
     doc.body.appendChild(audio);
 
     ambient = doc.createElement("audio");
