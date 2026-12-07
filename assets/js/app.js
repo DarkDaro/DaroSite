@@ -829,6 +829,12 @@
           var found = findEntity(item.link);
           return '<article class="glossary-item" id="term-' + (i + 1) + '"><span class="meta">' + pad(i + 1) + '</span><div><h3>' + esc(item.term) + '</h3><p>' + esc(item.text) + "</p>" + (found ? '<a class="link-quiet" href="' + U.dossierUrl(item.link) + '">' + esc(found.item.name) + "</a>" : "") + "</div></article>";
         }).join("") + "</div></div></section>" +
+      '<section class="section"><div class="wrap">' + sectionHead("05 / пластины", "Контактный лист") +
+        '<div class="gallery-grid">' + ["g01", "g05", "g08", "g09"].map(function (id) {
+          var item = SITE.gallery.find(function (entry) { return entry.id === id; });
+          return item ? galleryFigure(item, { link: "gallery.html#" + item.id }) : "";
+        }).join("") + "</div>" +
+        '<div class="mt-24"><a class="link-arrow" href="gallery.html">Все пластины архива</a></div></div></section>' +
       seamBlock(SITE.seams.world);
 
     document.title = "Мир Кассия / Соляной протокол";
