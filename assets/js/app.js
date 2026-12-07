@@ -787,10 +787,10 @@
 
     main.innerHTML = pageHead("Рукопись / по запросу", "Издателям", "«Соляной протокол» окончен: 34 главы, 71 733 слова. Открытые главы читаются на сайте, полная рукопись передаётся по запросу.", [SITE.meta.author, SITE.pitch.genre.split(",")[0], "2026"]) +
       '<section class="section--tight"><div class="wrap note">' +
-        '<div><p class="eyebrow">рукопись</p><h2 class="mt-16">Окончена целиком</h2><p class="meta mt-16">' + esc(SITE.pitch.status) + "</p>" +
-        '<div class="book-facts mt-24">' + facts.slice(0, 3).map(function (row) { return '<div class="book-fact"><span class="meta">' + esc(row[0]) + '</span><span class="book-fact-value">' + esc(row[1]) + "</span></div>"; }).join("") + "</div></div>" +
+        '<div><p class="eyebrow">рукопись</p><h2 class="mt-16">Окончена целиком</h2><p class="meta mt-16">' + esc(SITE.pitch.status) + "</p></div>" +
         '<div class="note-body"><p>Роман публикуется по журнальной модели: на сайте целиком открыты главы 1-5, главы 6-10 показаны фрагментом, главы 11-34 хранятся в архиве. Это ритм публикации, а не объём текста: рукопись написана от первой главы до последней.</p>' +
         '<p>Для издателя это значит, что текст можно прочитать целиком уже сейчас: открытые главы дают представление о голосе и темпе, полный документ передаётся по запросу отдельным файлом с синопсисом по частям.</p>' +
+        '<div class="book-facts mt-24">' + facts.slice(0, 3).map(function (row) { return '<div class="book-fact"><span class="meta">' + esc(row[0]) + '</span><span class="book-fact-value">' + esc(row[1]) + "</span></div>"; }).join("") + "</div>" +
         '<div class="mt-24"><a class="link-arrow" href="chapter.html?n=1">Начать с главы 1</a><a class="link-arrow" href="book.html">Данные рукописи</a></div></div>' +
       "</div></section>" +
       '<section class="section"><div class="wrap">' + sectionHead("01 / паспорт", "Формальные данные") +
