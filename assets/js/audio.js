@@ -158,7 +158,9 @@
   function musicLevel() { return MUSIC_BASE * musicBus * masterVolume; }
   function layerLevel() { return LAYER_BASE * ambGain * masterVolume; }
   function effectLevel() { return EFFECT_BASE * fxScale * masterVolume; }
-  function voiceLevel() { return VOICE_BASE * masterVolume; }
+  /* Голос озвучки не зависит от общего mute: нажал «Озвучить» — голос звучит,
+     музыку и эффекты не трогаем. При выключенном звуке голос идёт на базовой громкости. */
+  function voiceLevel() { return VOICE_BASE * (enabled ? masterVolume : DEFAULT_VOLUME); }
 
   /* Настройки второго слоя: вкл/выкл и громкость слоя — независимо от общей громкости. */
   function setAmbEnabled(value) {
@@ -595,7 +597,7 @@
       effect("error");
       return;
     }
-    if (!enabled) setEnabled(true);
+    /* Озвучка самостоятельна: общий звук не включаем, музыка не стартует. */
     var clean = cleanSpeech(text);
     if (!clean) return;
     stopSpeech(false);
