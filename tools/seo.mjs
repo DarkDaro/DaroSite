@@ -105,11 +105,12 @@ function jsonLdFor(file, title, description, canonical) {
     datePublished: String(SITE.meta.year || "2026"),
     description: SITE.meta.logline || description,
     url: BASE + "book.html",
-    image: BASE + "assets/art/og/dam-fog-1200x630.jpg"
+    image: BASE + "assets/art/og/dam-fog-1200x630.jpg",
+    wordCount: SITE.chapters.reduce(function (sum, chapter) { return sum + String(chapter.text || "").split(/\s+/).filter(Boolean).length; }, 0)
   };
 
   if (file === "index.html") {
-    graph.push({ "@type": "WebSite", name: "Соляной протокол", url: BASE, inLanguage: "ru", description });
+    graph.push({ "@type": "WebSite", name: "Соляной протокол", url: BASE, inLanguage: "ru", description, sameAs: ["https://github.com/DarkDaro/DaroSite"] });
     graph.push(book);
   }
   if (file === "book.html") graph.push(book);
@@ -118,7 +119,8 @@ function jsonLdFor(file, title, description, canonical) {
       "@type": "Person",
       name: SITE.meta.author || "Илья Верес",
       description: SITE.pitch.authorShort || description,
-      url: canonical
+      url: canonical,
+      sameAs: ["https://github.com/DarkDaro"]
     });
   }
 

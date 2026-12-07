@@ -680,7 +680,16 @@
       author: { "@type": "Person", name: SITE.meta.author || "Илья Верес" },
       isPartOf: { "@type": "Book", name: SITE.meta.title || "Соляной протокол", url: "https://darkdaro.github.io/DaroSite/book.html" },
       position: chapter.n,
-      wordCount: textWords(text)
+      wordCount: textWords(text),
+      breadcrumb: {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Книга", item: "https://darkdaro.github.io/DaroSite/book.html" },
+          { "@type": "ListItem", position: 2, name: "Часть " + chapter.part, item: "https://darkdaro.github.io/DaroSite/book.html#contents" },
+          { "@type": "ListItem", position: 3, name: "Глава " + chapter.n + ". " + chapter.title }
+        ]
+      },
+      isAccessibleForFree: state === "full" ? "true" : "false"
     });
     document.head.appendChild(chapterSchema);
 
