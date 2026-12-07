@@ -26,6 +26,7 @@ const PAGE_IMAGES = {
   "weapons.html": { file: "hologram-soldier", alt: "Голограмма солдата" },
   "gallery.html": { file: "neon-shinjuku", alt: "Неоновая улица в дождь" },
   "library.html": { file: "archive", alt: "Архивные полки" },
+  "publishers.html": { file: "weave-board", alt: "Полотно" },
   "world.html": { file: "city-torley", alt: "Городские ярусы" },
   "glossary.html": { file: "archive", alt: "Архивные полки" },
   "timeline.html": { file: "docks", alt: "Доки Кассия" },
@@ -204,6 +205,7 @@ const sitemapPages = [
   ["graph.html", "0.7", "monthly"],
   ["gallery.html", "0.7", "monthly"],
   ["library.html", "0.6", "monthly"],
+  ["publishers.html", "0.6", "monthly"],
   ["corporations.html", "0.5", "monthly"],
   ["implants.html", "0.5", "monthly"],
   ["weapons.html", "0.5", "monthly"]

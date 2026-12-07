@@ -754,6 +754,42 @@
 
   /* Мир */
 
+  /* Издателям: витрина рукописи. Сам документ питча остаётся закрытым. */
+  function renderPublishers() {
+    var facts = [
+      ["Статус", SITE.pitch.status],
+      ["Объём", SITE.pitch.volume],
+      ["Жанр", SITE.pitch.genre],
+      ["Аудитория", SITE.pitch.audience],
+      ["Части", "3 / главы 1-11, 12-23, 24-34"],
+      ["Дни действия", "семь дней Кассия"],
+      ["POV", SITE.meta.pov || "одна точка зрения"]
+    ];
+    var themes = (SITE.pitch.themes || []).map(function (item) {
+      return '<div class="book-fact"><span class="meta">тема</span><span class="book-fact-value">' + esc(item) + "</span></div>";
+    }).join("");
+
+    main.innerHTML = pageHead("Рукопись / по запросу", "Издателям", "«Соляной протокол» окончен: 34 главы, 71 733 слова. Открытые главы читаются на сайте, полная рукопись передаётся по запросу.", [SITE.meta.author, SITE.pitch.genre.split(",")[0], "2026"]) +
+      '<section class="section--tight"><div class="wrap note">' +
+        '<div><p class="eyebrow">рукопись</p><h2 class="mt-16">Окончена целиком</h2><p class="meta mt-16">' + esc(SITE.pitch.status) + "</p>" +
+        '<div class="book-facts mt-24">' + facts.slice(0, 3).map(function (row) { return '<div class="book-fact"><span class="meta">' + esc(row[0]) + '</span><span class="book-fact-value">' + esc(row[1]) + "</span></div>"; }).join("") + "</div></div>" +
+        '<div class="note-body"><p>Роман публикуется по журнальной модели: на сайте целиком открыты главы 1-5, главы 6-10 показаны фрагментом, главы 11-34 хранятся в архиве. Это ритм публикации, а не объём текста: рукопись написана от первой главы до последней.</p>' +
+        '<p>Для издателя это значит, что текст можно прочитать целиком уже сейчас: открытые главы дают представление о голосе и темпе, полный документ передаётся по запросу отдельным файлом с синопсисом по частям.</p>' +
+        '<div class="mt-24"><a class="link-arrow" href="chapter.html?n=1">Начать с главы 1</a><a class="link-arrow" href="book.html">Данные рукописи</a></div></div>' +
+      "</div></section>" +
+      '<section class="section"><div class="wrap">' + sectionHead("01 / паспорт", "Формальные данные") +
+        '<table class="id-table">' + facts.slice(3).map(function (row) { return "<tr><th>" + esc(row[0]) + "</th><td>" + esc(row[1]) + "</td></tr>"; }).join("") + "</table>" +
+        '<div class="mt-32"><p class="eyebrow">темы</p><div class="book-facts mt-16">' + themes + "</div></div></div></section>" +
+      '<section class="section"><div class="wrap note">' +
+        '<div><p class="eyebrow">запрос</p><h2 class="mt-16">Как получить рукопись</h2></div>' +
+        '<div class="note-body"><p>Напишите автору: коротко о себе, издании или агентстве и ожидаемых сроках чтения. В ответ уходит полная рукопись одним файлом (docx) вместе с синопсисом по частям и данными о персонажах.</p>' +
+        '<p class="meta mt-16">Контакт: 【контакт появится позже】</p>' +
+        '<p class="meta mt-8">Материалы сайта свободны для ознакомления. Цитирование открытых глав с указанием автора и ссылкой на архив.</p></div>' +
+      "</div></section>" +
+      seamBlock(SITE.seams.about);
+    document.title = "Издателям / Соляной протокол";
+  }
+
   /* Словарь: отдельная страница (раньше термины жили внутри world.html). */
   function renderGlossaryPage() {
     var letters = {};
@@ -2037,6 +2073,7 @@
     else if (page === "world") renderWorld();
     else if (page === "glossary") renderGlossaryPage();
     else if (page === "timeline") renderTimelinePage();
+    else if (page === "publishers") renderPublishers();
     else if (page === "map") renderMap();
     else if (page === "graph") renderGraph();
     else if (page === "characters") renderCharacters();
