@@ -1350,7 +1350,7 @@
     dialog.className = "lightbox";
     dialog.id = "lightbox";
     dialog.setAttribute("aria-label", "Просмотр пластины");
-    dialog.innerHTML = '<div class="dialog-head"><span class="dialog-title">Пластина</span><button class="dialog-close" type="button" data-close-lightbox aria-label="Закрыть просмотр">×</button></div><div class="dialog-body"><div class="lb-stage" id="lb-stage"></div><div class="lb-info"><div><h3 id="lb-title"></h3><p class="meta" id="lb-meta"></p><p class="meta" id="lb-credit"></p></div><div class="lb-nav"><span class="lb-count" id="lb-count"></span><button type="button" data-lb-prev aria-label="Предыдущая пластина">←</button><button type="button" data-lb-next aria-label="Следующая пластина">→</button></div></div></div>';
+    dialog.innerHTML = '<div class="dialog-head"><span class="dialog-title">Пластина</span><button class="dialog-close" type="button" data-close-lightbox aria-label="Закрыть просмотр">×</button></div><div class="dialog-body"><div class="lb-stage" id="lb-stage"></div><div class="lb-info"><div><h3 id="lb-title"></h3><p class="meta" id="lb-meta"></p><p class="meta" id="lb-credit"></p><p class="seam lb-seam" id="lb-seam"></p></div><div class="lb-nav"><span class="lb-count" id="lb-count"></span><button type="button" data-lb-prev aria-label="Предыдущая пластина">←</button><button type="button" data-lb-next aria-label="Следующая пластина">→</button></div></div></div>';
     document.body.appendChild(dialog);
     var stage = dialog.querySelector("#lb-stage");
     var title = dialog.querySelector("#lb-title");
@@ -1392,6 +1392,7 @@
         var image = SITE.images[item.img];
         credit.innerHTML = image ? "Фото: " + esc(image.artist) + " / " + esc(image.license) + ' / <a class="link-quiet" href="' + esc(image.page) + '" target="_blank" rel="noopener">источник</a>' : "";
       }
+      dialog.querySelector("#lb-seam").textContent = item.seam || SITE.seams.gallery;
       counter.textContent = (index + 1) + " / " + currentList.length;
     }
 
