@@ -96,5 +96,25 @@
   </nav>
   <p class="seam">Даже у ошибки есть ярус.</p>
 </main>
+<script>
+  /* Станция «Ноль» на 404: гул после первого жеста, если звук включён.
+     Страница намеренно без внешних скриптов — только этот фрагмент. */
+  (function () {
+    try { if (window.localStorage.getItem("sol-sound") === "0") return; } catch (e) { return; }
+    var started = false;
+    function wake() {
+      if (started) return;
+      started = true;
+      var a = new Audio("assets/audio/packs/station.mp3");
+      a.loop = true;
+      a.volume = 0.12;
+      a.play().catch(function () { /* жест уже ушёл — тишина вежливее навязчивости */ });
+      document.removeEventListener("pointerdown", wake, true);
+      document.removeEventListener("keydown", wake, true);
+    }
+    document.addEventListener("pointerdown", wake, true);
+    document.addEventListener("keydown", wake, true);
+  })();
+</script>
 </body>
 </html>
