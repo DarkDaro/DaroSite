@@ -494,11 +494,22 @@
     el.volume = Math.min(1, effectLevel() * (SAMPLE_GAINS[name] || 1.8));
     var promise = el.play();
     if (promise && promise.catch) {
-      promise.catch(function () { /* автоплей ещё не разрешён — остаётся синтез при следующем вызове */ });
+      promise.catch(function () { /* автоплей ещё не разрешён — звука не будет до первого жеста */ });
     }
     if (name === "page") {
+      /* Клавиши не рубятся посреди удара: короткий спад громкости, потом пауза. */
       if (el._stopTimer) window.clearTimeout(el._stopTimer);
-      el._stopTimer = window.setTimeout(function () { el.pause(); }, KEYS_LIMIT_MS);
+      el._stopTimer = window.setTimeout(function () {
+        var full = el.volume;
+        var started = window.performance.now();
+        function fade(now) {
+          var p = Math.min(1, (now - started) / 130);
+          el.volume = full * (1 - p);
+          if (p < 1) window.requestAnimationFrame(fade);
+          else { el.pause(); el.volume = full; }
+        }
+        window.requestAnimationFrame(fade);
+      }, KEYS_LIMIT_MS);
     }
     return true;
   }
