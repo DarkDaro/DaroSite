@@ -38,12 +38,47 @@
   var SAMPLES = {
     click: "ui-click.mp3",
     open: "ui-popup.mp3",
-    close: "ui-popup.mp3",
+    close: "ui-back.mp3",
     page: "keys.mp3",
-    tick: "ui-click.mp3"
+    tick: "ui-click.mp3",
+    toggle: "ui-select.mp3",
+    found: "confirm.mp3",
+    error: "reject.mp3",
+    boot: "ui-boot.mp3",
+    select: "ui-select.mp3",
+    remove: "ui-remove.mp3",
+    chime: "ui-chime.mp3",
+    hint: "ui-hint.mp3",
+    glitch: "glitch.mp3",
+    buzz: "glitch-buzz.mp3",
+    roar: "glitch-roar.mp3",
+    radio: "radio.mp3",
+    shutter: "shutter.mp3",
+    shutterLong: "shutter-long.mp3",
+    whoosh: "whoosh.mp3",
+    whooshCine: "whoosh-cine.mp3",
+    windSwoosh: "wind-swoosh.mp3",
+    alarm: "alarm.mp3",
+    buzzer: "buzzer.mp3",
+    affirm: "affirm.mp3",
+    reject: "reject.mp3",
+    crystal: "chime.mp3",
+    confirm: "confirm.mp3",
+    key: "key.mp3",
+    splash: "splash.mp3",
+    bubble: "bubble.mp3",
+    thunder: "thunder.mp3"
   };
-  /* Тики машинки на главной — тот же клик, но заметно тише остальных эффектов. */
-  var SAMPLE_GAINS = { click: 1.8, open: 1.8, close: 1.8, page: 1.8, tick: 0.7 };
+  /* Тики машинки на главной — тот же клик, но заметно тише остальных эффектов.
+     Длинные и драматичные сэмплы (радио, гром, алармы) тоже приглушены. */
+  var SAMPLE_GAINS = {
+    click: 1.8, open: 1.8, close: 1.8, page: 1.8, tick: 0.7, toggle: 1.6,
+    found: 1.5, error: 1.3, boot: 1.4, select: 1.6, remove: 1.5, chime: 1.5,
+    hint: 1.4, glitch: 1.4, buzz: 1.3, roar: 1.2, radio: 1.0, shutter: 1.6,
+    shutterLong: 1.5, whoosh: 1.4, whooshCine: 1.3, windSwoosh: 1.3,
+    alarm: 1.0, buzzer: 0.9, affirm: 1.4, reject: 1.3, crystal: 1.4,
+    confirm: 1.5, key: 1.6, splash: 1.3, bubble: 1.4, thunder: 0.9
+  };
   var KEYS_LIMIT_MS = 1100;
   var sampleEls = {};
   var sampleBroken = {};
@@ -720,14 +755,28 @@
     if (target.matches("[data-sound-toggle]")) return;
     /* Открытие и закрытие диалогов звучит в chrome.js — там видно и путь через Ctrl+K, Esc и подложку. */
     if (target.matches("[data-open-menu], [data-open-search], [data-close-menu], [data-close-search]")) return;
+    /* Особые звуки поверх обычного клика: пластина, слой 2, случайная глава. */
+    if (target.closest("[data-lightbox]")) {
+      effect("shutter");
+      return;
+    }
+    if (target.closest(".layer-toggle")) {
+      effect("glitch");
+      return;
+    }
     if (target.matches("button")) {
       effect("click");
       return;
     }
     if (target.matches("a")) {
       var href = target.getAttribute("href") || "";
-      if (href && href.charAt(0) !== "#") effect("page");
-      else effect("click");
+      if (href && href.charAt(0) !== "#") {
+        if (target.closest("[data-random-chapter]")) {
+          effect("whoosh");
+          return;
+        }
+        effect("page");
+      } else effect("click");
     }
   }
 
@@ -805,7 +854,7 @@
       button.addEventListener("click", function () {
         if (enabled) effect("toggle");
         setEnabled(!enabled);
-        if (enabled) effect("toggle");
+        if (enabled) effect("boot");
       });
     }
 

@@ -1466,6 +1466,8 @@
   /* Проверка звука */
 
   var soundPack = [
+    { file: "packs/weave.mp3", label: "weave", desc: "город Полотна, база графа связей", dur: "29 с", license: "CC0 1.0, TinyWorlds (OpenGameArt)" },
+    { file: "packs/station.mp3", label: "station", desc: "низкий гул станции, страница 404", dur: "80 с", license: "CC0 1.0, gmason (OpenGameArt)" },
     { file: "packs/ui-click.mp3", label: "ui-click", desc: "клик интерфейса", dur: "0.4 с", license: "CC0 / PD" },
     { file: "packs/ui-popup.mp3", label: "ui-popup", desc: "бип всплывашки, поиск и меню", dur: "1.2 с", license: "Public domain" },
     { file: "packs/keys.mp3", label: "keys", desc: "механические клавиши IBM Model M, на сайте играет первый фрагмент", dur: "4.3 с", license: "CC0, Anonimski" },
@@ -1494,7 +1496,31 @@
     ["tick", "Тик машинки на главной"],
     ["toggle", "Переключатель"],
     ["found", "Поиск — результат"],
-    ["error", "Ошибка"]
+    ["error", "Ошибка"],
+    ["boot", "Включение звука"],
+    ["select", "Выбор опции"],
+    ["remove", "Снятие отметки"],
+    ["chime", "Переход страницы"],
+    ["hint", "Подсказка"],
+    ["glitch", "Переключение слоя 2"],
+    ["buzz", "Электрический глитч"],
+    ["roar", "Глитч-рёв"],
+    ["radio", "Сломанная частота"],
+    ["shutter", "Затвор пластины"],
+    ["shutterLong", "Длинный затвор"],
+    ["whoosh", "Вуш перехода"],
+    ["whooshCine", "Кинематографичный вуш"],
+    ["windSwoosh", "Ветровой свист"],
+    ["alarm", "Аварийный сигнал"],
+    ["buzzer", "Цифровой зуммер"],
+    ["affirm", "Киберподтверждение"],
+    ["reject", "Отказ"],
+    ["crystal", "Кристальный звон"],
+    ["confirm", "Подтверждение"],
+    ["key", "Одиночная клавиша"],
+    ["splash", "Всплеск"],
+    ["bubble", "Пузырь"],
+    ["thunder", "Гром"]
   ];
 
   var soundScenes = [
@@ -1503,7 +1529,9 @@
     { key: "p3", track: "rain-heavy", layer: "drone", label: "Часть 3 — дождь и дрон" },
     { key: "dossier", track: "city-night", layer: "siren-far", label: "Досье — город и сирена" },
     { key: "city", track: "city-night", layer: "none", label: "Мир — ночной город" },
-    { key: "sea", track: "sea", layer: "none", label: "Поддержка — море" }
+    { key: "sea", track: "sea", layer: "none", label: "Поддержка — море" },
+    { key: "weave", track: "weave", layer: "none", label: "Полотно — граф связей" },
+    { key: "station", track: "station", layer: "none", label: "404 — станция без расписания" }
   ];
 
   function soundRow(row) {
@@ -1532,7 +1560,7 @@
     var ambPercent = Math.round((ambState && ambState.ambGain ? ambState.ambGain : 1) * 100);
 
     main.innerHTML = pageHead("Архив / звук", "Проверка звука", "Все звуки архива на одной странице: сэмплы интерфейса, амбиенты и сцены из романа. Клик по кнопке звучит здесь же, без перехода.", ["10 файлов пака", "5 старых треков", "свободные лицензии", "без внешних запросов"]) +
-      '<section class="section" id="effects"><div class="wrap"><div class="section-head"><span class="num">01 / интерфейс</span><h2>Эффекты</h2></div><div class="note"><div><p class="meta">сэмплы пака</p><p class="meta">синтез WebAudio</p></div><div class="note-body"><p>Клик и бип всплывашки — сэмплы из пака, клавиши звучат при переходе по ссылкам архива. Переключатель, результат поиска и ошибка пока синтезируются тонами WebAudio. Если общий звук был выключен, кнопка включит его сама.</p><div class="sub-actions">' + fxButtons + '</div><p class="meta mt-16">Общая громкость — тот же регулятор, что на странице «Об авторе».</p><div class="volume-row"><label for="sound-volume">Громкость</label><input id="sound-volume" class="volume-slider" type="range" min="0" max="100" step="1" value="' + volume + '" data-volume aria-label="Общая громкость"><output id="sound-volume-value" class="volume-value" for="sound-volume" data-volume-value>' + volume + '%</output></div></div></div></div></section>' +
+      '<section class="section" id="effects"><div class="wrap"><div class="section-head"><span class="num">01 / интерфейс</span><h2>Эффекты</h2></div><div class="note"><div><p class="meta">сэмплы пака</p><p class="meta">синтез WebAudio</p></div><div class="note-body"><p>Каждая кнопка ниже — сэмпл из пака: интерфейс, глитчи слоя 2, затворы пластин, переходы, алармы и вода. На живом сайте свои звуки у пластин (затвор), слоя 2 (глитч), случайной главы (вуш) и включения звука. Если файл сэмпла не загрузился, эффект синтезируется тонами WebAudio. Если общий звук был выключен, кнопка включит его сама.</p><div class="sub-actions">' + fxButtons + '</div><p class="meta mt-16">Общая громкость — тот же регулятор, что на странице «Об авторе».</p><div class="volume-row"><label for="sound-volume">Громкость</label><input id="sound-volume" class="volume-slider" type="range" min="0" max="100" step="1" value="' + volume + '" data-volume aria-label="Общая громкость"><output id="sound-volume-value" class="volume-value" for="sound-volume" data-volume-value>' + volume + '%</output></div></div></div></div></section>' +
       '<section class="section" id="pack"><div class="wrap"><div class="section-head"><span class="num">02 / библиотека</span><h2>Файлы</h2></div><div class="credit-list">' + packRows + baseRows + '</div><p class="meta mt-24">Пак лежит в assets/audio/packs, авторы и лицензии — в packs/CREDITS.md. «Пуск» играет файл целиком и превращается в «Стоп», одновременно играет один файл.</p></div></section>' +
       '<section class="section" id="scenes"><div class="wrap"><div class="section-head"><span class="num">03 / сцены</span><h2>Амбиенты</h2></div><div class="note"><div><p class="meta">база</p><p class="meta">слой</p></div><div class="note-body"><p>Кнопка переключает фоновый трек страницы так же, как это делают главы и разделы: у части 3 дрон идёт поверх дождя, у части 2 гул под машинами, у досье дальняя сирена поверх ночного города. Фон играет циклом, пока не сменишь сцену или страницу.</p><div class="sub-actions">' + sceneButtons + "</div></div></div></div></section>" +
       '<section class="section" id="layer"><div class="wrap"><div class="section-head"><span class="num">04 / слой</span><h2>Второй слой амбиента</h2></div><div class="note"><div><p class="meta">вкл / выкл</p><p class="meta">громкость слоя</p></div><div class="note-body"><p>Второй слой — тихий звук поверх базы: гул под машинами, дрон под дождём, сирена в досье. Слой можно выключить совсем или сделать громче и тише независимо от общей громкости — например, оставить только дождь. Настройка запоминается в браузере и действует на всех страницах архива.</p><div class="sub-actions"><button class="filter-toggle" type="button" data-amb-toggle>Слой: вкл</button></div><p class="meta mt-16">Громкость слоя, 0 — 150%.</p><div class="volume-row"><label for="amb-gain">Слой</label><input id="amb-gain" class="volume-slider" type="range" min="0" max="150" step="5" value="' + ambPercent + '" data-amb-gain aria-label="Громкость второго слоя"><output id="amb-gain-value" class="volume-value" for="amb-gain" data-amb-gain-value>' + ambPercent + '%</output></div></div></div></div></section>';
