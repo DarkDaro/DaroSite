@@ -1606,7 +1606,7 @@
 
     var preview = null;
     var previewButton = null;
-    function stopPreview() {
+    function stopPreview(silent) {
       if (preview) {
         preview.pause();
         preview = null;
@@ -1616,22 +1616,26 @@
         previewButton.setAttribute("aria-pressed", "false");
         previewButton = null;
       }
+      if (!silent && window.SolSound) window.SolSound.effect("remove");
     }
+    /* Уход со страницы глушит превью — файл не должен играть поверх следующей страницы. */
+    window.addEventListener("pagehide", function () { stopPreview(true); });
     main.querySelectorAll("[data-play]").forEach(function (button) {
       button.addEventListener("click", function () {
         if (previewButton === button) {
           stopPreview();
           return;
         }
-        stopPreview();
+        stopPreview(true);
         var el = new Audio(button.getAttribute("data-play"));
         el.volume = 0.9;
-        el.addEventListener("ended", function () { if (preview === el) stopPreview(); });
-        el.addEventListener("error", function () { if (preview === el) stopPreview(); });
+        el.addEventListener("ended", function () { if (preview === el) stopPreview(true); });
+        el.addEventListener("error", function () { if (preview === el) stopPreview(true); });
         preview = el;
         previewButton = button;
         button.textContent = "Стоп";
         button.setAttribute("aria-pressed", "true");
+        if (window.SolSound) window.SolSound.effect("select");
         var promise = el.play();
         if (promise && promise.catch) promise.catch(stopPreview);
       });
@@ -1669,12 +1673,13 @@
         if (runTimer) { stopFxRun(); return; }
         var ss = ensureSound();
         if (!ss) return;
+        stopPreview(true);
         fxRunButton.textContent = "Стоп";
         fxRunButton.setAttribute("aria-pressed", "true");
         var progress = main.querySelector("[data-fx-progress]");
         var index = 0;
         var step = function () {
-          if (index >= fxFlat.length) { stopFxRun(); return; }
+          if (index >= fxFlat.length) { stopFxRun(); ss.effect("chime"); return; }
           var item = fxFlat[index++];
           ss.effect(item[0]);
           if (lastHi) lastHi.classList.remove("is-playing");
@@ -1691,6 +1696,7 @@
         var scene = soundScenes.filter(function (item) { return item.key === button.getAttribute("data-scene"); })[0];
         var ss = ensureSound();
         if (scene && ss) {
+          stopPreview(true);
           ss.setTrack(scene.track, scene.layer);
           main.querySelectorAll("[data-scene]").forEach(function (b) { b.setAttribute("aria-pressed", b === button ? "true" : "false"); });
         }

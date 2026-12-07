@@ -89,6 +89,7 @@
   var ambientSrc = "";
   var button = null;
   var enabled = true;
+  var duck = 1; /* утопление музыки и слоя, пока звучит озвучка */
   var currentTrack = "rain";
   var fadeFrame = 0;
   var saveAt = 0;
@@ -287,11 +288,18 @@
   }
 
   function applyVolumes() {
-    if (audio) audio.volume = enabled ? musicLevel() : 0;
-    if (ambient) ambient.volume = enabled && ambEnabled && ambientLayer !== "none" ? layerLevel() : 0;
+    if (audio) audio.volume = enabled ? musicLevel() * duck : 0;
+    if (ambient) ambient.volume = enabled && ambEnabled && ambientLayer !== "none" ? layerLevel() * duck : 0;
     if (fxGain && fxContext) {
       fxGain.gain.setTargetAtTime(effectLevel(), fxContext.currentTime, 0.015);
     }
+  }
+
+  /* Речь поверх музыки: тема и слой утапливаются до 30% и возвращаются после. */
+  function setDuck(value) {
+    if (duck === value) return;
+    duck = value;
+    applyVolumes();
   }
 
   function setVolume(value) {
@@ -648,6 +656,7 @@
     if (hasSpeech()) window.speechSynthesis.cancel();
     speaking = false;
     markVoiceButtons(false);
+    setDuck(1);
     if (withSound) effect("close");
   }
 
@@ -670,18 +679,21 @@
     utterance.onstart = function () {
       speaking = true;
       markVoiceButtons(true);
+      setDuck(0.3);
       if (sourceButton) sourceButton.classList.add("is-speaking");
     };
     utterance.onend = function () {
       speaking = false;
       markVoiceButtons(false);
+      setDuck(1);
     };
     utterance.onerror = function () {
       speaking = false;
       markVoiceButtons(false);
+      setDuck(1);
     };
     window.speechSynthesis.speak(utterance);
-    effect("voice");
+    effect("hint");
   }
 
   function chapterSpeech(n) {
@@ -760,6 +772,10 @@
     /* Особые звуки поверх обычного клика: пластина, слой 2, случайная глава. */
     if (target.closest("[data-lightbox]")) {
       effect("shutter");
+      return;
+    }
+    if (target.closest(".scroll-top-btn")) {
+      effect("windSwoosh");
       return;
     }
     if (target.closest(".layer-toggle")) {

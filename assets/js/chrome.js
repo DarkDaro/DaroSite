@@ -252,6 +252,7 @@
     var selected = 0;
     var current = [];
     var activeFilter = "all";
+    var soundQuiet = false; /* звук подсказки: только на смене пусто/нашлось */
 
     function escapeRegExp(value) {
       return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -324,11 +325,13 @@
       if (!query) {
         results.innerHTML = "";
         hint.textContent = "Начните вводить. Стрелки и Enter работают.";
+        soundQuiet = false;
         return;
       }
       if (!filtered.length) {
         results.innerHTML = '<p class="search-empty">Ничего не найдено. Попробуйте «Кира», «соль» или «дамба».</p>';
         hint.textContent = "0 результатов";
+        if (!soundQuiet) { uiSound("error"); soundQuiet = true; }
         return;
       }
       var groups = {};
@@ -351,6 +354,7 @@
       });
       results.innerHTML = html;
       hint.textContent = filtered.length + " " + plural(filtered.length, ["результат", "результата", "результатов"]);
+      if (soundQuiet) { uiSound("found"); soundQuiet = false; }
       mark();
     }
 
