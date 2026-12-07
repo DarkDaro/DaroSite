@@ -88,9 +88,25 @@
     return "industry";
   }
 
-  /* Второй амбиент-слой: тихий фоновый звук поверх основного трека. */
+  /* Второй амбиент-слой: тихий фоновый звук поверх основного трека.
+     В чтении слой растёт вместе с романом: части 1 — чистая бумага,
+     часть 2 — низкий гул, часть 3 — дрон. */
+  function chapterNumber() {
+    if (pageName() !== "chapter") return 0;
+    try {
+      var n = parseInt(new URLSearchParams(window.location.search).get("n"), 10);
+      return isNaN(n) ? 0 : n;
+    } catch (error) { return 0; }
+  }
+
   function layerForPage(page) {
     if (page === "dossier") return "siren-far";
+    if (page === "chapter") {
+      var n = chapterNumber();
+      if (n >= 24 && n <= 34) return "drone";
+      if (n >= 12 && n <= 23) return "hum-low";
+      return "none";
+    }
     return "none";
   }
 
