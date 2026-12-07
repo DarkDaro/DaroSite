@@ -27,6 +27,8 @@ const PAGE_IMAGES = {
   "gallery.html": { file: "neon-shinjuku", alt: "Неоновая улица в дождь" },
   "library.html": { file: "archive", alt: "Архивные полки" },
   "world.html": { file: "city-torley", alt: "Городские ярусы" },
+  "glossary.html": { file: "archive", alt: "Архивные полки" },
+  "timeline.html": { file: "docks", alt: "Доки Кассия" },
   "about.html": { file: "station-zero", alt: "Станция в старом метро" },
   "support.html": { file: "dam-fog", alt: "Стеклянная дамба в тумане" }
 };
@@ -196,6 +198,8 @@ const sitemapPages = [
   ["characters.html", "0.7", "monthly"],
   ["locations.html", "0.7", "monthly"],
   ["world.html", "0.7", "monthly"],
+  ["glossary.html", "0.6", "monthly"],
+  ["timeline.html", "0.6", "monthly"],
   ["map.html", "0.7", "monthly"],
   ["graph.html", "0.7", "monthly"],
   ["gallery.html", "0.7", "monthly"],

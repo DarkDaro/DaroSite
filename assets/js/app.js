@@ -260,7 +260,7 @@
   function chapterNotes(chapter) {
     var notes = [];
     SITE.glossary.forEach(function (term) {
-      if (term.chapters.indexOf(chapter.n) !== -1) notes.push({ type: "Термин", title: term.term, href: "world.html#term-" + (SITE.glossary.indexOf(term) + 1) });
+      if (term.chapters.indexOf(chapter.n) !== -1) notes.push({ type: "Термин", title: term.term, href: "glossary.html#term-" + (SITE.glossary.indexOf(term) + 1) });
     });
     SITE.characters.forEach(function (item) {
       if (item.firstChapter === chapter.n) notes.push({ type: "Досье", title: item.name, href: U.dossierUrl(item.id) });
@@ -754,6 +754,54 @@
 
   /* Мир */
 
+  /* Словарь: отдельная страница (раньше термины жили внутри world.html). */
+  function renderGlossaryPage() {
+    var letters = {};
+    SITE.glossary.forEach(function (item, i) {
+      var letter = String(item.term).charAt(0).toUpperCase();
+      (letters[letter] = letters[letter] || []).push({ item: item, index: i + 1 });
+    });
+    var groups = Object.keys(letters).sort(function (a, b) { return a.localeCompare(b, "ru"); }).map(function (letter) {
+      return '<div class="part-block"><div class="part-head"><h3>' + esc(letter) + '</h3><span class="meta">' + letters[letter].length + " " + U.plural(letters[letter].length, ["термин", "термина", "терминов"]) + "</span></div>" +
+        '<div class="glossary">' + letters[letter].map(function (entry) {
+          var item = entry.item;
+          var found = findEntity(item.link);
+          return '<article class="glossary-item" id="term-' + entry.index + '"><span class="meta">' + pad(entry.index) + '</span><div><h3>' + esc(item.term) + '</h3><p>' + esc(item.text) + "</p>" +
+            (found ? '<a class="link-quiet" href="' + U.dossierUrl(item.link) + '">' + esc(found.item.name) + "</a>" : "") +
+            (item.chapters && item.chapters.length ? '<a class="link-quiet" href="' + U.chapterUrl(item.chapters[0]) + '">Глава ' + item.chapters[0] + "</a>" : "") + "</div></article>";
+        }).join("") + "</div></div>";
+    }).join("");
+
+    main.innerHTML = pageHead("Мир / словарь", "Соляные термины", "Все понятия архива: слои города, Полотно, служебные термины «Тихого Света».", [SITE.glossary.length + " терминов", "ссылки на досье и главы"]) +
+      '<section class="section--tight"><div class="wrap">' +
+        '<div class="world-cats"><a class="world-cat" href="world.html"><span class="num">01</span><h3>Разрез Кассия</h3><span class="meta">слои города и обзор</span></a>' +
+        '<a class="world-cat" href="timeline.html"><span class="num">02</span><h3>Хронология</h3><span class="meta">события по дням</span></a>' +
+        '<a class="world-cat" href="map.html"><span class="num">03</span><h3>Карта</h3><span class="meta">интерактивная схема</span></a></div>' +
+      "</div></section>" +
+      '<section class="section" id="terms"><div class="wrap">' + sectionHead("00 / словарь", "Термины по алфавиту") + groups + "</div></section>" +
+      seamBlock(SITE.seams.world);
+    document.title = "Словарь / Соляной протокол";
+  }
+
+  /* Хронология: отдельная страница (раньше лента жила внутри world.html). */
+  function renderTimelinePage() {
+    var timeline = SITE.timeline.map(function (item) {
+      return '<article class="timeline-item"><span class="meta">' + esc(item.day) + (item.date ? " / " + esc(item.date) : "") + '</span><div><h3>' + esc(item.title) + '</h3><p>' + esc(item.text) + "</p>" +
+        (item.chapter ? '<a class="link-quiet" href="' + U.chapterUrl(item.chapter) + '">Глава ' + item.chapter + "</a>" : "") + "</div></article>";
+    }).join("");
+
+    main.innerHTML = pageHead("Мир / хронология", "Разрез Кассия по дням", "События романа в служебной ленте архива: от первого дождя по расписанию до точки впрыска 34.", [SITE.timeline.length + " записей", "семь дней"]) +
+      '<section class="section--tight"><div class="wrap">' +
+        '<div class="world-cats"><a class="world-cat" href="world.html"><span class="num">01</span><h3>Разрез Кассия</h3><span class="meta">слои города и обзор</span></a>' +
+        '<a class="world-cat" href="glossary.html"><span class="num">02</span><h3>Словарь</h3><span class="meta">соляные термины</span></a>' +
+        '<a class="world-cat" href="map.html"><span class="num">03</span><h3>Карта</h3><span class="meta">интерактивная схема</span></a></div>' +
+      "</div></section>" +
+      '<section class="section" id="days"><div class="wrap">' + sectionHead("00 / хронология", "Лента архива") +
+        '<div class="timeline">' + timeline + "</div></div></section>" +
+      seamBlock(SITE.seams.world);
+    document.title = "Хронология / Соляной протокол";
+  }
+
   function renderWorld() {
     var cats = [
       { label: "Персонажи", href: "characters.html", count: SITE.characters.length, num: "01", note: "досье и портреты" },
@@ -767,9 +815,6 @@
       var location = findLocation(id);
       if (!location) return "";
       return '<a href="' + U.dossierUrl(id) + '"><span>' + esc(location.name) + '</span><span class="meta">' + esc(location.tier) + "</span></a>";
-    }).join("");
-    var timeline = SITE.timeline.map(function (item) {
-      return '<article class="timeline-item"><div class="timeline-day"><span class="num">' + esc(item.day) + '</span><span class="meta">' + esc(item.date) + '</span></div><div class="timeline-body"><h3>' + esc(item.title) + '</h3><p>' + esc(item.text) + '</p><a class="link-quiet" href="' + U.chapterUrl(item.chapter) + '">Глава ' + item.chapter + "</a></div></article>";
     }).join("");
     var worldBlocks = SITE.world.blocks.map(function (block) {
       var found = findEntity(block.link);
@@ -822,14 +867,11 @@
         }).join("") + "</div></div></section>" +
       '<section class="section"><div class="wrap">' + sectionHead("02 / места", "Три входа") +
         '<div class="card-grid card-grid--3">' + featured.map(locationCard).join("") + "</div></div></section>" +
-      '<section class="section"><div class="wrap">' + sectionHead("03 / хронология", "Семь дней") +
-        '<div class="timeline">' + timeline + "</div></div></section>" +
-      '<section class="section"><div class="wrap">' + sectionHead("04 / словарь", "Соляные термины") +
-        '<div class="glossary">' + SITE.glossary.map(function (item, i) {
-          var found = findEntity(item.link);
-          return '<article class="glossary-item" id="term-' + (i + 1) + '"><span class="meta">' + pad(i + 1) + '</span><div><h3>' + esc(item.term) + '</h3><p>' + esc(item.text) + "</p>" + (found ? '<a class="link-quiet" href="' + U.dossierUrl(item.link) + '">' + esc(found.item.name) + "</a>" : "") + "</div></article>";
-        }).join("") + "</div></div></section>" +
-      '<section class="section"><div class="wrap">' + sectionHead("05 / пластины", "Контактный лист") +
+      '<section class="section"><div class="wrap">' + sectionHead("03 / ленты", "Хронология и словарь") +
+        '<div class="world-cats"><a class="world-cat" href="timeline.html"><span class="num">01</span><h3>Хронология</h3><span class="meta">' + SITE.timeline.length + " " + U.plural(SITE.timeline.length, ["запись", "записи", "записей"]) + " / события по дням</span></a>" +
+        '<a class="world-cat" href="glossary.html"><span class="num">02</span><h3>Словарь</h3><span class="meta">' + SITE.glossary.length + " " + U.plural(SITE.glossary.length, ["термин", "термина", "терминов"]) + " / по алфавиту</span></a>" +
+        '<a class="world-cat" href="map.html"><span class="num">03</span><h3>Карта</h3><span class="meta">интерактивная схема ярусов</span></a></div></div></section>' +
+      '<section class="section"><div class="wrap">' + sectionHead("04 / пластины", "Контактный лист") +
         '<div class="gallery-grid">' + ["g01", "g05", "g08", "g09"].map(function (id) {
           var item = SITE.gallery.find(function (entry) { return entry.id === id; });
           return item ? galleryFigure(item, { link: "gallery.html#" + item.id }) : "";
@@ -1993,6 +2035,8 @@
     else if (page === "book") renderBook();
     else if (page === "chapter") renderChapter();
     else if (page === "world") renderWorld();
+    else if (page === "glossary") renderGlossaryPage();
+    else if (page === "timeline") renderTimelinePage();
     else if (page === "map") renderMap();
     else if (page === "graph") renderGraph();
     else if (page === "characters") renderCharacters();

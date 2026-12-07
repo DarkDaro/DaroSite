@@ -60,7 +60,7 @@
   var nav = [
     { label: "Библиотека", href: "library.html", pages: ["library"] },
     { label: "Главы", href: "book.html", pages: ["book", "chapter"] },
-    { label: "Мир", href: "world.html", pages: ["world", "characters", "locations", "corporations", "implants", "weapons", "dossier", "graph"] },
+    { label: "Мир", href: "world.html", pages: ["world", "characters", "locations", "corporations", "implants", "weapons", "dossier", "graph", "glossary", "timeline"] },
     { label: "Карта", href: "map.html", pages: ["map"] },
     { label: "Галерея", href: "gallery.html", pages: ["gallery"] },
     { label: "Автор", href: "about.html", pages: ["about"] },
@@ -114,7 +114,7 @@
         '<div class="footer-grid">' +
           '<div><h3>Архив</h3><a href="library.html">Библиотека</a><a href="book.html">Соляной протокол</a><a href="gallery.html">Галерея пластин</a><a href="about.html">Об авторе</a></div>' +
           '<div><h3>Мир</h3><a href="characters.html">Персонажи</a><a href="graph.html">Граф связей</a><a href="locations.html">Локации</a><a href="map.html">Карта</a><a href="corporations.html">Организации</a><a href="implants.html">Имплантаты</a><a href="weapons.html">Вооружение</a></div>' +
-          '<div><h3>Служебное</h3><a href="world.html">Разрез Кассия</a><a href="book.html#contents">Содержание</a><a href="about.html#credits">Изображения и лицензии</a><a href="sounds.html">Проверка звука</a><a href="about.html#project">О проекте</a><a href="about.html#sound">Настройки звука</a></div>' +
+          '<div><h3>Служебное</h3><a href="world.html">Разрез Кассия</a><a href="glossary.html">Словарь</a><a href="timeline.html">Хронология</a><a href="book.html#contents">Содержание</a><a href="about.html#credits">Изображения и лицензии</a><a href="sounds.html">Проверка звука</a><a href="about.html#project">О проекте</a><a href="about.html#sound">Настройки звука</a></div>' +
           '<div><h3>Колофон</h3><p class="footer-note">Демонстрационный артбук-архив. Книга, автор и город вымышлены. Фотографии взяты по свободным лицензиям, авторы указаны в кредитах.</p></div>' +
         "</div>" +
         '<div class="footer-bottom">' +
@@ -225,7 +225,7 @@
       items.push({ title: item.name, type: "Вооружение", group: "Вооружение", url: "dossier.html?id=" + encodeURIComponent(item.id), text: [item.cls, item.maker, item.summary, item.bio].join(" ") });
     });
     SITE.glossary.forEach(function (item) {
-      items.push({ title: item.term, type: "Термин", group: "Словарь", url: "world.html#term-" + (SITE.glossary.indexOf(item) + 1), text: item.text });
+      items.push({ title: item.term, type: "Термин", group: "Словарь", url: "glossary.html#term-" + (SITE.glossary.indexOf(item) + 1), text: item.text });
     });
     SITE.gallery.forEach(function (item) {
       items.push({ title: item.title, type: "Пластина", group: "Галерея", url: "gallery.html#" + item.id, text: [item.type, item.note].join(" ") });

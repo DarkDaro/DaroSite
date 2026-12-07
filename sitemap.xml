@@ -43,6 +43,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://darkdaro.github.io/DaroSite/glossary.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://darkdaro.github.io/DaroSite/timeline.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://darkdaro.github.io/DaroSite/map.html</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
