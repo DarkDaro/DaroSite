@@ -31,16 +31,20 @@ const PAGE_IMAGES = {
   "support.html": { file: "dam-fog", alt: "Стеклянная дамба в тумане" }
 };
 
+/* OG-обложки: JPG 1200x630 (assets/art/og/). WebP мессенджеры и часть
+   соцсетей в og:image не показывают, поэтому превью только JPEG.
+   Генерация: python3 tools/og-jpg.py (ffmpeg, cover-кроп). */
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
+
 function ogImageFor(file) {
   const pick = PAGE_IMAGES[file] || DEFAULT_IMAGE;
   const record = SITE.images[pick.file];
   if (!record) throw new Error("нет пластины в data.js: " + pick.file);
-  const width = pick.width || IMAGE_WIDTH;
-  const height = Math.round(width / record.ratio);
   return {
-    url: BASE + "assets/art/" + pick.file + "-" + width + ".webp",
-    width: String(width),
-    height: String(height),
+    url: BASE + "assets/art/og/" + pick.file + "-" + OG_WIDTH + "x" + OG_HEIGHT + ".jpg",
+    width: String(OG_WIDTH),
+    height: String(OG_HEIGHT),
     alt: pick.alt
   };
 }
@@ -101,7 +105,7 @@ function jsonLdFor(file, title, description, canonical) {
     datePublished: String(SITE.meta.year || "2026"),
     description: SITE.meta.logline || description,
     url: BASE + "book.html",
-    image: BASE + "assets/art/dam-fog-1280.webp"
+    image: BASE + "assets/art/og/dam-fog-1200x630.jpg"
   };
 
   if (file === "index.html") {
@@ -138,6 +142,7 @@ function seoBlock(file, title, description, canonical) {
     '<meta property="og:description" content="' + attr(description) + '">',
     '<meta property="og:url" content="' + attr(canonical) + '">',
     '<meta property="og:image" content="' + attr(image.url) + '">',
+    '<meta property="og:image:type" content="image/jpeg">',
     '<meta property="og:image:width" content="' + image.width + '">',
     '<meta property="og:image:height" content="' + image.height + '">',
     '<meta property="og:image:alt" content="' + attr(image.alt) + '">',
@@ -145,7 +150,8 @@ function seoBlock(file, title, description, canonical) {
     '<meta name="twitter:title" content="' + attr(title) + '">',
     '<meta name="twitter:description" content="' + attr(description) + '">',
     '<meta name="twitter:image" content="' + attr(image.url) + '">',
-    '<meta name="twitter:image:alt" content="' + attr(image.alt) + '">'
+    '<meta name="twitter:image:alt" content="' + attr(image.alt) + '">',
+    '<link rel="alternate" type="application/atom+xml" href="' + attr(BASE + "feed.xml") + '" title="Соляной протокол / журнал публикации">'
   ];
   if (file === "book.html") {
     tags.push('<meta property="book:author" content="' + attr(SITE.meta.author || "Илья Верес") + '">');
@@ -242,4 +248,32 @@ write("sitemap.xml", sitemap);
 write("robots.txt", robots);
 write(".nojekyll", "");
 
-console.log("SEO", { pages: pageFiles.length, updated, sitemapUrls: urls.length });
+/* Atom-фид: журнал публикации. В фид идут только полностью открытые
+   главы (модель доступа автора), самая свежая — первой. */
+const feedChapters = SITE.chapters
+  .filter((chapter) => chapter.status === "опубликовано" && chapter.n <= 5)
+  .sort((a, b) => b.n - a.n);
+const esc = attr;
+const feedEntries = feedChapters.map((chapter) =>
+  "  <entry>\n" +
+  "    <title>" + esc("Глава " + chapter.n + ". " + chapter.title) + "</title>\n" +
+  '    <link rel="alternate" href="' + esc(BASE + "chapter.html?n=" + chapter.n) + '"/>\n' +
+  '    <id>' + esc(BASE + "chapter.html?n=" + chapter.n) + '</id>\n' +
+  "    <updated>" + TODAY + "T00:00:00Z</updated>\n" +
+  "    <summary>" + esc(String(chapter.synopsis || "").replace(/\s+/g, " ").trim()) + "</summary>\n" +
+  "  </entry>"
+);
+const feedUpdated = TODAY + "T00:00:00Z";
+const feed = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<feed xmlns="http://www.w3.org/2005/Atom">\n' +
+  "  <title>Соляной протокол / журнал публикации</title>\n" +
+  "  <subtitle>Открытые главы романа Ильи Вереса: Кассий, «Соль-7» и архив «Тихого Света».</subtitle>\n" +
+  '  <link rel="self" href="' + esc(BASE + "feed.xml") + '"/>\n' +
+  '  <link rel="alternate" href="' + esc(BASE) + '"/>\n' +
+  "  <id>" + esc(BASE) + "</id>\n" +
+  "  <updated>" + feedUpdated + "</updated>\n" +
+  feedEntries.join("\n") +
+  "\n</feed>\n";
+write("feed.xml", feed);
+
+console.log("SEO", { pages: pageFiles.length, updated, sitemapUrls: urls.length, feedEntries: feedChapters.length });

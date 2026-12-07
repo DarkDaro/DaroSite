@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Соляной протокол / журнал публикации</title>
+  <subtitle>Открытые главы романа Ильи Вереса: Кассий, «Соль-7» и архив «Тихого Света».</subtitle>
+  <link rel="self" href="https://darkdaro.github.io/DaroSite/feed.xml"/>
+  <link rel="alternate" href="https://darkdaro.github.io/DaroSite/"/>
+  <id>https://darkdaro.github.io/DaroSite/</id>
+  <updated>2026-12-07T00:00:00Z</updated>
+  <entry>
+    <title>Глава 5. Клиника на Мокрой</title>
+    <link rel="alternate" href="https://darkdaro.github.io/DaroSite/chapter.html?n=5"/>
+    <id>https://darkdaro.github.io/DaroSite/chapter.html?n=5</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Кира крадёт записи испытаний из клиники на Мокрой. Ада Рейн выходит на неё первой и предлагает сделку.</summary>
+  </entry>
+  <entry>
+    <title>Глава 4. Второй контур</title>
+    <link rel="alternate" href="https://darkdaro.github.io/DaroSite/chapter.html?n=4"/>
+    <id>https://darkdaro.github.io/DaroSite/chapter.html?n=4</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Кира восстанавливает второй контур и видит служебный лог. В нём стоит её подпись, которой она не помнит.</summary>
+  </entry>
+  <entry>
+    <title>Глава 3. Соль на зубах</title>
+    <link rel="alternate" href="https://darkdaro.github.io/DaroSite/chapter.html?n=3"/>
+    <id>https://darkdaro.github.io/DaroSite/chapter.html?n=3</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Кира спускается в нижний ярус и ищет клинику, где могли видеть «Соль-7». След ведёт в карантин Z-9.</summary>
+  </entry>
+  <entry>
+    <title>Глава 2. Мокрый след</title>
+    <link rel="alternate" href="https://darkdaro.github.io/DaroSite/chapter.html?n=2"/>
+    <id>https://darkdaro.github.io/DaroSite/chapter.html?n=2</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Кира выходит на Нору, чтобы проверить пробирку. Курьер, который нёс её, найден мёртвым, а Нора требует плату.</summary>
+  </entry>
+  <entry>
+    <title>Глава 1. Дождь по расписанию</title>
+    <link rel="alternate" href="https://darkdaro.github.io/DaroSite/chapter.html?n=1"/>
+    <id>https://darkdaro.github.io/DaroSite/chapter.html?n=1</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Кира приходит в себя в затопленном коллекторе с пробиркой «Соль-7» и передачей материалов Z-9, подписанной её рукой. Редут уже идёт по следу.</summary>
+  </entry>
+</feed>
