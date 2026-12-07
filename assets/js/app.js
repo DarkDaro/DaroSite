@@ -434,8 +434,6 @@
       { label: "Имплантаты", href: "implants.html", count: SITE.implants.length, num: "04" },
       { label: "Вооружение", href: "weapons.html", count: SITE.weapons.length, num: "05" }
     ];
-    var homeGallery = ["g01", "g05", "g08", "g09"].map(function (id) { return SITE.gallery.find(function (item) { return item.id === id; }); }).filter(Boolean);
-
     main.innerHTML =
       '<section class="cover"><div class="wrap">' +
         '<div class="cover-top"><span class="meta">Архив Кассия / 2026</span><span class="meta">Роман / открыто 5 из 34 глав / слой 2</span></div>' +
@@ -474,36 +472,19 @@
       "</div></section>" +
 
       '<section class="section"><div class="wrap">' +
-        sectionHead("01 / роман", "Город, который дышит по расписанию") +
-        '<div class="note"><div><p class="eyebrow">аннотация</p><p class="meta mt-16">Кассий, 2026</p><p class="meta">Роман в трёх частях</p><p class="meta">34 главы</p><p class="seam">' + esc(SITE.seams.home) + "</p></div>" +
-        '<div class="note-body"><p class="lead">' + esc(SITE.meta.logline) + '</p><p class="mt-16">' + esc(SITE.meta.annotation) + '</p><div class="card-grid card-grid--3 mt-32">' +
-          SITE.meta.blocks.map(function (block) { return infoCard(block.title, block.text); }).join("") +
-        "</div></div></div>" +
-      "</div></section>" +
-
-      '<section class="section"><div class="wrap">' +
-        sectionHead("02 / содержание", "Первые " + first.length + " " + U.plural(first.length, ["глава", "главы", "глав"])) +
+        sectionHead("01 / содержание", "Первые " + first.length + " " + U.plural(first.length, ["глава", "главы", "глав"])) +
         '<div class="toc">' + first.map(tocItem).join("") + "</div>" +
         '<div class="mt-24"><a class="link-arrow" href="book.html#contents">Полное содержание</a></div>' +
       "</div></section>" +
 
       '<section class="section"><div class="wrap">' +
-        sectionHead("03 / мир", "Пять входов в Кассий") +
+        sectionHead("02 / мир", "Пять входов в Кассий") +
         '<div class="world-cats">' + worldLinks.map(function (item) {
           return '<a class="world-cat" href="' + item.href + '"><span class="num">' + item.num + "</span><h3>" + esc(item.label) + '</h3><span class="meta">' + item.count + " " + U.plural(item.count, ["запись", "записи", "записей"]) + "</span></a>";
         }).join("") + "</div>" +
       "</div></section>" +
 
-      '<section class="section"><div class="wrap">' +
-        sectionHead("04 / пластины", "Контактный лист") +
-        '<div class="gallery-grid">' + homeGallery.map(function (item) { return galleryFigure(item, { link: "gallery.html#" + item.id }); }).join("") + "</div>" +
-        '<div class="mt-24"><a class="link-arrow" href="gallery.html">Все пластины</a></div>' +
-      "</div></section>" +
-
-      '<section class="section"><div class="wrap note">' +
-        '<div><p class="eyebrow">автор</p><h2 class="mt-16">Илья Верес</h2><p class="meta mt-16">Пишет мокрый биотех-детектив и мрачную фантастику.</p><p class="meta">«Соляной протокол» / 2026</p></div>' +
-        '<div class="note-body"><p>Мне интересен город, который заботится о человеке до такой степени, что начинает решать за него, чем дышать. В Кассии это доведено до инфраструктуры: воздух стал услугой, услуга стала сетью, сеть стала погодой.</p><p>Я писал эту книгу как архив, а не как пророчество. Здесь есть дождь по расписанию, но нет пророчеств. Только документы, пластины и люди, которые пытаются успеть до дождя.</p><div class="note-sign">Илья Верес / Кассий</div><div class="mt-24"><a class="link-arrow" href="about.html">Об авторе</a></div></div>' +
-      "</div></section>" +
+      '<div class="wrap"><div class="home-colophon"><span class="meta">Илья Верес</span><span class="meta">' + esc(SITE.meta.logline) + '</span><span class="meta"><a class="link-quiet" href="about.html">Об авторе</a> / <a class="link-quiet" href="book.html">О книге</a></span></div></div>' +
 
       seamBlock(SITE.seams.home);
 
@@ -582,7 +563,7 @@
       '<section class="section"><div class="wrap">' + sectionHead("01 / аннотация", "О чём эта книга") +
         '<div class="card-grid card-grid--3">' + SITE.meta.blocks.map(function (block) { return infoCard(block.title, block.text); }).join("") + "</div>" +
         '<div class="mt-32"><p class="eyebrow">мир романа</p><div class="card-grid card-grid--3 mt-16">' + ["upper-tier", "wet-quarter", "glass-dam"].map(function (id) { var item = findLocation(id); return item ? locationCard(item) : ""; }).join("") + "</div></div></div></section>" +
-      '<section class="section" id="contents"><div class="wrap">' + sectionHead("02 / содержание", "Три части / открыто 5 из 34") +
+      '<section class="section" id="contents"><div class="wrap">' + sectionHead("01 / содержание", "Три части / открыто 5 из 34") +
         '<div class="part-stack">' + parts + "</div>" +
         (latest < 34 ? '<p class="meta mt-24">Целиком открыты главы 1-' + latest + ', главы 6-10 показаны фрагментом, главы 11-34 хранятся в архиве.</p>' : "") +
         "</div></section>" +

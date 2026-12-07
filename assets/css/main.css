@@ -1552,6 +1552,18 @@ html[data-layer="2"] .seam-inline { display: inline; }
 }
 .footer-bottom .meta { color: var(--fog-dark); }
 
+/* Тонкая строка внизу главной: автор и входы */
+.home-colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 46px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.home-colophon .meta { color: var(--fog-dark); }
+
 /* Мелкие утилиты */
 
 .mt-0 { margin-top: 0; }
