@@ -90,7 +90,7 @@
             '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>' +
             '<span>Поиск</span><kbd>Ctrl K</kbd>' +
           "</button>" +
-          '<button class="sound-toggle" type="button" data-sound-toggle aria-pressed="true" title="Выключить фоновую музыку">' +
+          '<button class="sound-toggle" type="button" data-sound-toggle aria-pressed="true" aria-label="Звук вкл или выкл" title="Выключить фоновую музыку">' +
             '<svg class="sound-icon sound-icon--on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="M16 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 6a8.5 8.5 0 0 1 0 12"></path></svg>' +
             '<svg class="sound-icon sound-icon--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="m16 9 5 5"></path><path d="m21 9-5 5"></path></svg>' +
             '<span class="sound-label">Звук</span>' +
@@ -114,7 +114,7 @@
         '<div class="footer-grid">' +
           '<div><h3>Архив</h3><a href="library.html">Библиотека</a><a href="book.html">Соляной протокол</a><a href="gallery.html">Галерея пластин</a><a href="about.html">Об авторе</a><a href="publishers.html">Издателям</a></div>' +
           '<div><h3>Мир</h3><a href="characters.html">Персонажи</a><a href="graph.html">Граф связей</a><a href="locations.html">Локации</a><a href="map.html">Карта</a><a href="corporations.html">Организации</a><a href="implants.html">Имплантаты</a><a href="weapons.html">Вооружение</a></div>' +
-          '<div><h3>Служебное</h3><a href="world.html">Разрез Кассия</a><a href="glossary.html">Словарь</a><a href="timeline.html">Хронология</a><a href="book.html#contents">Содержание</a><a href="about.html#credits">Изображения и лицензии</a><a href="sounds.html">Проверка звука</a><a href="about.html#project">О проекте</a><a href="about.html#sound">Настройки звука</a></div>' +
+          '<div><h3>Служебное</h3><a href="world.html">Разрез Кассия</a><a href="glossary.html">Словарь</a><a href="timeline.html">Хронология</a><a href="book.html#contents">Содержание</a><a href="about.html#credits">Изображения и лицензии</a><a href="sounds.html">Аудио-стенд</a><a href="about.html#project">О проекте</a><a href="about.html#sound">Настройки звука</a></div>' +
           '<div><h3>Колофон</h3><p class="footer-note">Демонстрационный артбук-архив. Книга, автор и город вымышлены. Фотографии взяты по свободным лицензиям, авторы указаны в кредитах.</p></div>' +
         "</div>" +
         '<div class="footer-bottom">' +
@@ -162,7 +162,7 @@
         '<div class="volume-row"><label for="mix-music">Фоновая музыка</label><input id="mix-music" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-music-gain aria-label="Громкость фоновой музыки"><output class="volume-value" for="mix-music" data-music-gain-value>100%</output></div>' +
         '<div class="volume-row"><label for="mix-fx">Эффекты</label><input id="mix-fx" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-fx-gain aria-label="Громкость эффектов"><output class="volume-value" for="mix-fx" data-fx-gain-value>100%</output></div>' +
         '<div class="volume-row"><label for="mix-amb">Дождь и город</label><input id="mix-amb" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-amb-gain aria-label="Громкость второго слоя"><output class="volume-value" for="mix-amb" data-amb-gain-value>100%</output></div>' +
-        '<p class="meta">«Дождь и город» — второй слой поверх базы: гул под машинами, дрон, сирена. Вкл-выкл слоя — на странице «Проверка звука».</p>' +
+        '<p class="meta">«Дождь и город» — второй слой поверх базы: гул под машинами, дрон, сирена. Вкл-выкл слоя — на странице «Аудио-стенд».</p>' +
         '<div class="mixer-themes">' +
           '<div class="mixer-theme"><label for="mix-page-theme">Тема страницы</label><select id="mix-page-theme" data-page-theme><option value="archive">Архив</option><option value="polotno">Полотно</option><option value="sol">Соль</option></select></div>' +
           '<div class="mixer-theme"><label for="mix-ui-theme">Тема интерфейса</label><select id="mix-ui-theme" data-ui-theme><option value="gold">Золото</option><option value="steel">Сталь</option><option value="copper">Медь</option></select></div>' +

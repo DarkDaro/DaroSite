@@ -3535,6 +3535,15 @@ body::after {
 @media (max-width: 380px) {
   .brand-mark { font-size: 13px; }
   .header-tools { gap: 5px; }
+  /* Подписи инструментов не влезают: остаются иконки, aria-label сохранён в разметке. */
+  .search-open span,
+  .search-open kbd,
+  .mixer-open span,
+  .sound-label { display: none; }
+  .header-tools .search-open,
+  .header-tools .sound-toggle,
+  .header-tools .layer-toggle,
+  .header-tools .menu-toggle { min-width: 40px; min-height: 40px; }
 }
 
 @media (max-width: 360px) {

@@ -1439,7 +1439,7 @@
       '<section class="section" id="credits"><div class="wrap"><div class="section-head"><span class="num">02 / кредиты</span><h2>Изображения и лицензии</h2></div><div class="credit-list">' + credits + '</div><p class="meta mt-24">Фотографии тонированы и кадрированы для демонстрационного макета. Оригиналы доступны по ссылкам «источник».</p></div></section>' +
       '<section class="section"><div class="wrap"><div class="section-head"><span class="num">03 / техника</span><h2>Что внутри</h2></div><div class="card-grid card-grid--3"><div class="info-card"><h3>Шрифты</h3><p class="meta meta--plain">Cormorant, Literata, IBM Plex Mono. SIL Open Font License, файл assets/fonts/OFL.txt.</p></div><div class="info-card"><h3>Поиск</h3><p class="meta meta--plain">Fuse.js 7.5.0, MIT. Индекс собирается на клиенте из локального файла данных.</p></div><div class="info-card"><h3>Сборка</h3><p class="meta meta--plain">HTML, CSS и обычный JavaScript. Без сборщика и без сетевых запросов. Данные лежат в локальном файле data.js и загружаются вместе со страницей.</p></div></div></div></section>' +
       '<section class="section" id="rights"><div class="wrap"><div class="section-head"><span class="num">04 / права</span><h2>Контакт для прав</h2></div>' + contactBlock(true) + '</div></section>' +
-      '<section class="section" id="sound"><div class="wrap"><div class="section-head"><span class="num">05 / звук</span><h2>Музыка, эффекты и озвучка</h2></div><div class="note"><div><p class="meta">музыка</p><p class="meta">эффекты</p><p class="meta">голос</p></div><div class="note-body"><p>Музыка включается после первого клика по странице: браузер не разрешает звук до действия пользователя. Кнопка «Звук» в шапке выключает и включает всё сразу. Выбор запоминается в браузере.</p><p>Эффекты работают на кнопках, вкладках, меню и поиске. Озвучка пока экспериментальная: кнопка «Озвучить» на главах и в досье читает текст локальным голосом браузера. Качество зависит от русского голоса Windows. Если русского голоса нет, браузер возьмёт системный.</p><p class="meta">Общая громкость музыки, эффектов и голоса.</p><div class="volume-row"><label for="sound-volume">Громкость</label><input id="sound-volume" class="volume-slider" type="range" min="0" max="100" step="1" value="' + volume + '" data-volume aria-label="Общая громкость"><output id="sound-volume-value" class="volume-value" for="sound-volume" data-volume-value>' + volume + '%</output></div><div class="sub-actions"><button class="filter-toggle" type="button" data-sound-test="music">Проверить музыку</button><button class="filter-toggle" type="button" data-sound-test="effect">Проверить эффект</button><button class="filter-toggle" type="button" data-sound-test="voice">Проверить голос</button></div></div></div></div></section>' +
+      '<section class="section" id="sound"><div class="wrap"><div class="section-head"><span class="num">05 / звук</span><h2>Музыка, эффекты и озвучка</h2></div><div class="note"><div><p class="meta">музыка</p><p class="meta">эффекты</p><p class="meta">голос</p></div><div class="note-body"><p>Музыка включается после первого клика по странице: браузер не разрешает звук до действия пользователя. Кнопка «Звук» в шапке выключает и включает всё сразу. Выбор запоминается в браузере.</p><p>Эффекты работают на кнопках, вкладках, меню и поиске. Озвучка пока экспериментальная: кнопка «Озвучить» на главах и в досье читает текст локальным голосом браузера. Качество зависит от русского голоса Windows. Если русского голоса нет, браузер возьмёт системный.</p><p class="meta">Общая громкость музыки, эффектов и голоса.</p><div class="volume-row"><label for="sound-volume">Громкость</label><input id="sound-volume" class="volume-slider" type="range" min="0" max="100" step="1" value="' + volume + '" data-volume aria-label="Общая громкость"><output id="sound-volume-value" class="volume-value" for="sound-volume" data-volume-value>' + volume + '%</output></div><div class="sub-actions"><button class="filter-toggle" type="button" data-sound-test="music">Проверить музыку</button><button class="filter-toggle" type="button" data-sound-test="effect">Проверить эффект</button><button class="filter-toggle" type="button" data-sound-test="voice">Проверить голос</button></div><p class="meta mt-16"><a href="sounds.html">Аудио-стенд</a> — эффекты по группам, темы, сцены и микшер на одной странице.</p></div></div></div></section>' +
       seamBlock(SITE.seams.about);
 
     document.title = "Илья Верес / Соляной протокол";
@@ -1463,7 +1463,7 @@
     document.title = "Поддержать автора / Соляной протокол";
   }
 
-  /* Проверка звука */
+  /* Аудио-стенд */
 
   var soundPack = [
     { file: "packs/weave.mp3", label: "weave", desc: "город Полотна, база графа связей", dur: "29 с", license: "CC0 1.0, TinyWorlds (OpenGameArt)" },
@@ -1488,39 +1488,50 @@
     { file: "signal.mp3", label: "signal", desc: "сигнал, страница автора", dur: "48 с" }
   ];
 
-  var soundFx = [
-    ["click", "Клик кнопки"],
-    ["open", "Всплывашка — открыть"],
-    ["close", "Всплывашка — закрыть"],
-    ["page", "Клавиши — переход"],
-    ["tick", "Тик машинки на главной"],
-    ["toggle", "Переключатель"],
-    ["found", "Поиск — результат"],
-    ["error", "Ошибка"],
-    ["boot", "Включение звука"],
-    ["select", "Выбор опции"],
-    ["remove", "Снятие отметки"],
-    ["chime", "Переход страницы"],
-    ["hint", "Подсказка"],
-    ["glitch", "Переключение слоя 2"],
-    ["buzz", "Электрический глитч"],
-    ["roar", "Глитч-рёв"],
-    ["radio", "Сломанная частота"],
-    ["shutter", "Затвор пластины"],
-    ["shutterLong", "Длинный затвор"],
-    ["whoosh", "Вуш перехода"],
-    ["whooshCine", "Кинематографичный вуш"],
-    ["windSwoosh", "Ветровой свист"],
-    ["alarm", "Аварийный сигнал"],
-    ["buzzer", "Цифровой зуммер"],
-    ["affirm", "Киберподтверждение"],
-    ["reject", "Отказ"],
-    ["crystal", "Кристальный звон"],
-    ["confirm", "Подтверждение"],
-    ["key", "Одиночная клавиша"],
-    ["splash", "Всплеск"],
-    ["bubble", "Пузырь"],
-    ["thunder", "Гром"]
+  /* Эффекты стенда, сгруппированы по назначению: 32 сэмпла. */
+  var soundFxGroups = [
+    { title: "Интерфейс", items: [
+      ["click", "Клик кнопки"],
+      ["open", "Всплывашка — открыть"],
+      ["close", "Всплывашка — закрыть"],
+      ["page", "Клавиши — переход"],
+      ["tick", "Тик машинки на главной"],
+      ["toggle", "Переключатель"],
+      ["select", "Выбор опции"],
+      ["remove", "Снятие отметки"],
+      ["chime", "Переход страницы"],
+      ["hint", "Подсказка"],
+      ["boot", "Включение звука"],
+      ["key", "Одиночная клавиша"]
+    ] },
+    { title: "Слой 2 и помехи", items: [
+      ["glitch", "Переключение слоя 2"],
+      ["buzz", "Электрический глитч"],
+      ["roar", "Глитч-рёв"],
+      ["radio", "Сломанная частота"]
+    ] },
+    { title: "Пластины и переходы", items: [
+      ["shutter", "Затвор пластины"],
+      ["shutterLong", "Длинный затвор"],
+      ["whoosh", "Вуш перехода"],
+      ["whooshCine", "Кинематографичный вуш"],
+      ["windSwoosh", "Ветровой свист"]
+    ] },
+    { title: "Сигналы", items: [
+      ["found", "Поиск — результат"],
+      ["error", "Ошибка"],
+      ["reject", "Отказ"],
+      ["confirm", "Подтверждение"],
+      ["affirm", "Киберподтверждение"],
+      ["crystal", "Кристальный звон"],
+      ["alarm", "Аварийный сигнал"],
+      ["buzzer", "Цифровой зуммер"]
+    ] },
+    { title: "Вода и погода", items: [
+      ["splash", "Всплеск"],
+      ["bubble", "Пузырь"],
+      ["thunder", "Гром"]
+    ] }
   ];
 
   var soundScenes = [
@@ -1532,6 +1543,21 @@
     { key: "sea", track: "sea", layer: "none", label: "Поддержка — море" },
     { key: "weave", track: "weave", layer: "none", label: "Полотно — граф связей" },
     { key: "station", track: "station", layer: "none", label: "404 — станция без расписания" }
+  ];
+
+  /* Маршруты: какая страница какую тему и слой играет. */
+  var soundRoutes = [
+    ["Главная", "rain-heavy — плотный дождь", "нет"],
+    ["Библиотека, книга, главы", "paper — бумага и страницы", "по частям: нет → гул → дрон"],
+    ["Галерея пластин", "neon — холодные арпеджио", "нет"],
+    ["Мир, персонажи, локации, карта и другие", "city-night — улица в час ночи", "нет"],
+    ["Граф Полотна", "weave — город Полотна", "нет"],
+    ["Досье", "city-night — улица в час ночи", "siren-far — дальняя сирена"],
+    ["Об авторе", "signal — радиосигнал", "нет"],
+    ["Издателям и аннотация", "paper — бумага и страницы", "нет"],
+    ["Поддержка", "sea — море", "нет"],
+    ["Аудио-стенд", "rain-heavy — плотный дождь", "нет"],
+    ["Страница 404", "station — гул станции", "гул после первого клика"]
   ];
 
   function soundRow(row) {
@@ -1549,21 +1575,33 @@
   function renderSounds() {
     var packRows = soundPack.map(soundRow).join("");
     var baseRows = soundBase.map(soundRow).join("");
-    var fxButtons = soundFx.map(function (item) {
-      return '<button class="filter-toggle" type="button" data-fx="' + item[0] + '">' + esc(item[1]) + "</button>";
-    }).join("");
     var sceneButtons = soundScenes.map(function (item) {
       return '<button class="filter-toggle" type="button" data-scene="' + item.key + '">' + esc(item.label) + "</button>";
     }).join("");
     var volume = window.SolSound && window.SolSound.getVolume ? Math.round(window.SolSound.getVolume() * 100) : 70;
     var ambState = window.SolSound && window.SolSound.getState ? window.SolSound.getState() : null;
     var ambPercent = Math.round((ambState && ambState.ambGain ? ambState.ambGain : 1) * 100);
+    var musicPercent = Math.round((ambState && typeof ambState.musicGain === "number" ? ambState.musicGain : 1) * 100);
+    var fxPercent = Math.round((ambState && typeof ambState.fxGain === "number" ? ambState.fxGain : 1) * 100);
+    var fxGroupsHtml = soundFxGroups.map(function (group, gi) {
+      var buttons = group.items.map(function (item) {
+        return '<button class="filter-toggle" type="button" data-fx="' + item[0] + '">' + esc(item[1]) + "</button>";
+      }).join("");
+      return '<p class="meta mt-16">' + (gi + 1) + " / " + esc(group.title) + '</p><div class="sub-actions">' + buttons + "</div>";
+    }).join("");
+    var volumeRow = '<p class="meta mt-16">Общая громкость, 0 — 100%.</p><div class="volume-row"><label for="sound-volume">Громкость</label><input id="sound-volume" class="volume-slider" type="range" min="0" max="100" step="1" value="' + volume + '" data-volume aria-label="Общая громкость"><output id="sound-volume-value" class="volume-value" for="sound-volume" data-volume-value>' + volume + '%</output></div>';
+    var routeRows = soundRoutes.map(function (row) {
+      return '<div class="credit-row"><span class="credit-title">' + esc(row[0]) + '</span><span class="meta">база: ' + esc(row[1]) + '</span><span class="meta">слой: ' + esc(row[2]) + "</span></div>";
+    }).join("");
 
-    main.innerHTML = pageHead("Архив / звук", "Проверка звука", "Все звуки архива на одной странице: сэмплы интерфейса, амбиенты и сцены из романа. Клик по кнопке звучит здесь же, без перехода.", ["10 файлов пака", "5 старых треков", "свободные лицензии", "без внешних запросов"]) +
-      '<section class="section" id="effects"><div class="wrap"><div class="section-head"><span class="num">01 / интерфейс</span><h2>Эффекты</h2></div><div class="note"><div><p class="meta">сэмплы пака</p><p class="meta">синтез WebAudio</p></div><div class="note-body"><p>Каждая кнопка ниже — сэмпл из пака: интерфейс, глитчи слоя 2, затворы пластин, переходы, алармы и вода. На живом сайте свои звуки у пластин (затвор), слоя 2 (глитч), случайной главы (вуш) и включения звука. Если файл сэмпла не загрузился, эффект синтезируется тонами WebAudio. Если общий звук был выключен, кнопка включит его сама.</p><div class="sub-actions">' + fxButtons + '</div><p class="meta mt-16">Общая громкость — тот же регулятор, что на странице «Об авторе».</p><div class="volume-row"><label for="sound-volume">Громкость</label><input id="sound-volume" class="volume-slider" type="range" min="0" max="100" step="1" value="' + volume + '" data-volume aria-label="Общая громкость"><output id="sound-volume-value" class="volume-value" for="sound-volume" data-volume-value>' + volume + '%</output></div></div></div></div></section>' +
-      '<section class="section" id="pack"><div class="wrap"><div class="section-head"><span class="num">02 / библиотека</span><h2>Файлы</h2></div><div class="credit-list">' + packRows + baseRows + '</div><p class="meta mt-24">Пак лежит в assets/audio/packs, авторы и лицензии — в packs/CREDITS.md. «Пуск» играет файл целиком и превращается в «Стоп», одновременно играет один файл.</p></div></section>' +
+    main.innerHTML = pageHead("Архив / звук", "Аудио-стенд", "Полный стенд звука архива: эффекты по группам с автопрогоном, темы и файлы пака, сцены романа, микшер и маршруты. Каждая кнопка звучит здесь же, без переходов.", ["32 эффекта", "15 файлов", "8 сцен", "свободные лицензии"]) +
+      '<section class="section" id="effects"><div class="wrap"><div class="section-head"><span class="num">01 / эффекты</span><h2>Сэмплы по группам</h2></div><div class="note"><div><p class="meta">32 сэмпла</p><p class="meta">5 групп</p><p class="meta">автопрогон</p></div><div class="note-body"><p>Каждая кнопка — сэмпл из пака: интерфейс, глитчи слоя 2, затворы пластин, переходы, сигналы, вода и погода. На живом сайте свои звуки у пластин (затвор), слоя 2 (глитч), случайной главы (вуш) и включения звука. Если файл сэмпла не загрузился, эффект синтезируется тонами WebAudio. Если звук был выключен, первая кнопка включит его сама.</p><div class="sub-actions"><button class="filter-toggle" type="button" data-fx-run aria-pressed="false">Прогнать все эффекты</button><span class="meta" data-fx-progress role="status"></span></div>' + fxGroupsHtml + '</div></div></div></div></section>' +
+      '<section class="section" id="pack"><div class="wrap"><div class="section-head"><span class="num">02 / библиотека</span><h2>Темы и файлы</h2></div><div class="credit-list">' + packRows + baseRows + '</div><p class="meta mt-24">Пак лежит в assets/audio/packs, авторы и лицензии — в packs/CREDITS.md. «Пуск» играет файл целиком и превращается в «Стоп», одновременно играет один файл.</p></div></section>' +
       '<section class="section" id="scenes"><div class="wrap"><div class="section-head"><span class="num">03 / сцены</span><h2>Амбиенты</h2></div><div class="note"><div><p class="meta">база</p><p class="meta">слой</p></div><div class="note-body"><p>Кнопка переключает фоновый трек страницы так же, как это делают главы и разделы: у части 3 дрон идёт поверх дождя, у части 2 гул под машинами, у досье дальняя сирена поверх ночного города. Фон играет циклом, пока не сменишь сцену или страницу.</p><div class="sub-actions">' + sceneButtons + "</div></div></div></div></section>" +
-      '<section class="section" id="layer"><div class="wrap"><div class="section-head"><span class="num">04 / слой</span><h2>Второй слой амбиента</h2></div><div class="note"><div><p class="meta">вкл / выкл</p><p class="meta">громкость слоя</p></div><div class="note-body"><p>Второй слой — тихий звук поверх базы: гул под машинами, дрон под дождём, сирена в досье. Слой можно выключить совсем или сделать громче и тише независимо от общей громкости — например, оставить только дождь. Настройка запоминается в браузере и действует на всех страницах архива.</p><div class="sub-actions"><button class="filter-toggle" type="button" data-amb-toggle>Слой: вкл</button></div><p class="meta mt-16">Громкость слоя, 0 — 150%.</p><div class="volume-row"><label for="amb-gain">Слой</label><input id="amb-gain" class="volume-slider" type="range" min="0" max="150" step="5" value="' + ambPercent + '" data-amb-gain aria-label="Громкость второго слоя"><output id="amb-gain-value" class="volume-value" for="amb-gain" data-amb-gain-value>' + ambPercent + '%</output></div></div></div></div></section>';
+      '<section class="section" id="layer"><div class="wrap"><div class="section-head"><span class="num">04 / слой</span><h2>Второй слой амбиента</h2></div><div class="note"><div><p class="meta">вкл / выкл</p><p class="meta">громкость слоя</p></div><div class="note-body"><p>Второй слой — тихий звук поверх базы: гул под машинами, дрон под дождём, сирена в досье. Слой можно выключить совсем или сделать громче и тише независимо от общей громкости — например, оставить только дождь. Настройка запоминается в браузере и действует на всех страницах архива.</p><div class="sub-actions"><button class="filter-toggle" type="button" data-amb-toggle>Слой: вкл</button></div><p class="meta mt-16">Громкость слоя, 0 — 150%.</p><div class="volume-row"><label for="amb-gain">Слой</label><input id="amb-gain" class="volume-slider" type="range" min="0" max="150" step="5" value="' + ambPercent + '" data-amb-gain aria-label="Громкость второго слоя"><output id="amb-gain-value" class="volume-value" for="amb-gain" data-amb-gain-value>' + ambPercent + '%</output></div></div></div></div></section>' +
+      '<section class="section" id="mixer"><div class="wrap"><div class="section-head"><span class="num">05 / микшер</span><h2>Громкости</h2></div><div class="note"><div><p class="meta">общая</p><p class="meta">музыка</p><p class="meta">эффекты</p></div><div class="note-body"><p>Тот же микшер, что открывается кнопкой «Микшер» в шапке: общая громкость умножает базовые уровни музыки, эффектов и голоса, ползунки ниже задают их баланс. Значения хранятся в браузере и действуют на всех страницах архива.</p>' + volumeRow + '<p class="meta mt-16">Музыка, 0 — 150%.</p><div class="volume-row"><label for="music-gain">Музыка</label><input id="music-gain" class="volume-slider" type="range" min="0" max="150" step="5" value="' + musicPercent + '" data-music-gain aria-label="Громкость музыки"><output id="music-gain-value" class="volume-value" for="music-gain" data-music-gain-value>' + musicPercent + '%</output></div><p class="meta mt-16">Эффекты, 0 — 150%.</p><div class="volume-row"><label for="fx-gain">Эффекты</label><input id="fx-gain" class="volume-slider" type="range" min="0" max="150" step="5" value="' + fxPercent + '" data-fx-gain aria-label="Громкость эффектов"><output id="fx-gain-value" class="volume-value" for="fx-gain" data-fx-gain-value>' + fxPercent + '%</output></div></div></div></div></section>' +
+      '<section class="section" id="routes"><div class="wrap"><div class="section-head"><span class="num">06 / маршруты</span><h2>Что играет где</h2></div><div class="credit-list">' + routeRows + '</div><p class="meta mt-24">Трек играет с начала при входе на страницу и продолжается между страницами одного раздела. Слой — второй амбиент поверх базы: он включается сам в чтении частей 2 и 3 и в досье.</p></div></section>' +
+      '<section class="section" id="sources"><div class="wrap"><div class="section-head"><span class="num">07 / кредиты</span><h2>Источники и лицензии</h2></div><div class="note"><div><p class="meta">OpenGameArt</p><p class="meta">Mixkit</p><p class="meta">Wikimedia Commons</p></div><div class="note-body"><p>Темы «Полотно» и «станция» — CC0 1.0 с OpenGameArt, авторы TinyWorlds и gmason. Интерфейсные эффекты — Mixkit Sound Effects Free License: свободно для личных и коммерческих проектов, авторы названы в кредитах. Первый набор пака — свободные записи с Wikimedia Commons. Полная таблица по каждому файлу — <a href="assets/audio/packs/CREDITS.md">assets/audio/packs/CREDITS.md</a>, перекодировка не меняет лицензий.</p></div></div></div></section>';
 
     var preview = null;
     var previewButton = null;
@@ -1603,6 +1641,42 @@
         if (ss) ss.effect(button.getAttribute("data-fx"));
       });
     });
+    /* Автопрогон: все 32 эффекта подряд с интервалом 1.2 секунды. */
+    var fxFlat = [];
+    soundFxGroups.forEach(function (group) {
+      group.items.forEach(function (item) { fxFlat.push(item); });
+    });
+    var runTimer = 0;
+    function stopFxRun() {
+      if (runTimer) { window.clearInterval(runTimer); runTimer = 0; }
+      var runButton = main.querySelector("[data-fx-run]");
+      if (runButton) {
+        runButton.textContent = "Прогнать все эффекты";
+        runButton.setAttribute("aria-pressed", "false");
+      }
+      var progress = main.querySelector("[data-fx-progress]");
+      if (progress) progress.textContent = "";
+    }
+    var fxRunButton = main.querySelector("[data-fx-run]");
+    if (fxRunButton) {
+      fxRunButton.addEventListener("click", function () {
+        if (runTimer) { stopFxRun(); return; }
+        var ss = ensureSound();
+        if (!ss) return;
+        fxRunButton.textContent = "Стоп";
+        fxRunButton.setAttribute("aria-pressed", "true");
+        var progress = main.querySelector("[data-fx-progress]");
+        var index = 0;
+        var step = function () {
+          if (index >= fxFlat.length) { stopFxRun(); return; }
+          var item = fxFlat[index++];
+          ss.effect(item[0]);
+          if (progress) progress.textContent = "Играет: " + item[1] + " — " + index + " из " + fxFlat.length;
+        };
+        step();
+        runTimer = window.setInterval(step, 1200);
+      });
+    }
     main.querySelectorAll("[data-scene]").forEach(function (button) {
       button.addEventListener("click", function () {
         var scene = soundScenes.filter(function (item) { return item.key === button.getAttribute("data-scene"); })[0];
@@ -1640,7 +1714,7 @@
     });
     syncAmbControls();
 
-    document.title = "Проверка звука / Соляной протокол";
+    document.title = "Аудио-стенд / Соляной протокол";
   }
 
   /* Питч */
