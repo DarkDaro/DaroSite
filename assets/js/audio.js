@@ -29,7 +29,9 @@
     machines: "assets/audio/packs/machines.mp3",
     "hum-low": "assets/audio/packs/hum-low.mp3",
     sea: "assets/audio/packs/sea.mp3",
-    "siren-far": "assets/audio/packs/siren-far.mp3"
+    "siren-far": "assets/audio/packs/siren-far.mp3",
+    weave: "assets/audio/packs/weave.mp3",
+    station: "assets/audio/packs/station.mp3"
   };
 
   var SAMPLE_BASE = "assets/audio/packs/";
@@ -78,10 +80,12 @@
     if (page === "gallery") return "neon";
     if (page === "about") return "signal";
     if (page === "world" || page === "characters" || page === "locations" || page === "corporations" ||
-        page === "implants" || page === "weapons" || page === "map" || page === "graph" || page === "dossier" ||
+        page === "implants" || page === "weapons" || page === "map" || page === "dossier" ||
         page === "glossary" || page === "timeline") {
       return "city-night";
     }
+    if (page === "graph") return "weave";
+    if (page === "404") return "station";
     if (page === "publishers" || page === "pitch") return "paper";
     if (page === "support") return "sea";
     if (page === "sounds") return "rain-heavy";
