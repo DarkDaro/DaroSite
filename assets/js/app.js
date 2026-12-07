@@ -184,6 +184,13 @@
       "</a>";
   }
 
+  /* Случайная открытая глава: кнопка в блоке действий на главной и в книге. */
+  function randomChapterUrl() {
+    var full = SITE.chapters.filter(function (chapter) { return chapter.status === "опубликовано" && accessState(chapter) === "full"; });
+    if (!full.length) return "chapter.html?n=1";
+    return U.chapterUrl(full[Math.floor(Math.random() * full.length)].n);
+  }
+
   function infoCard(title, text) {
     return '<article class="info-card"><h3>' + esc(title) + '</h3><p class="meta meta--plain">' + esc(text) + "</p></article>";
   }
@@ -460,7 +467,7 @@
               '<div class="machine-screen" data-machine-screen aria-live="off"></div>' +
             "</div>" +
           "</div>" +
-          '<div class="cover-actions"><a class="link-arrow" href="book.html">Открыть книгу</a><a class="link-arrow" href="chapter.html?n=1">Читать первую главу</a></div>' +
+          '<div class="cover-actions"><a class="link-arrow" href="book.html">Открыть книгу</a><a class="link-arrow" href="chapter.html?n=1">Читать первую главу</a><a class="link-arrow" href="' + randomChapterUrl() + '" data-random-chapter>Случайная глава</a></div>' +
           continueReadingBlock() +
           "</div>" +
           '<div class="cover-side"><div class="cover-image">' +
@@ -489,6 +496,15 @@
       seamBlock(SITE.seams.home);
 
     initMachine();
+
+    var randomLink = main.querySelector("[data-random-chapter]");
+    if (randomLink) {
+      randomLink.addEventListener("click", function (event) {
+        /* Каждый клик заново бросает кость; href остаётся рабочим для middle-click. */
+        event.preventDefault();
+        location.href = randomChapterUrl();
+      });
+    }
 
     document.title = "Соляной протокол. Библиотека автора";
   }
