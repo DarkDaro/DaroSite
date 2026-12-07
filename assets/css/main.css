@@ -4762,3 +4762,16 @@ html[data-layer="2"] .layer-badge { display: inline-flex; }
 
 :root[data-ui-theme="steel"] { --amber: #9fb6bd; --amber-dim: #7d949b; --amber-line: rgba(159, 182, 189, 0.45); }
 :root[data-ui-theme="copper"] { --amber: #c98a5e; --amber-dim: #a26f49; --amber-line: rgba(201, 138, 94, 0.45); }
+
+/* Компактная шапка на средних ширинах: подписи кнопок прячутся, строка не переполняется */
+
+@media (max-width: 1360px) {
+  .search-open kbd { display: none; }
+  .mixer-open span { display: none; }
+}
+
+@media (max-width: 1180px) {
+  .search-open span,
+  .mixer-open span,
+  .sound-toggle .sound-label { display: none; }
+}
