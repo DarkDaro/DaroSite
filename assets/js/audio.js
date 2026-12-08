@@ -102,7 +102,9 @@
   var sampleEls = {};
   var sampleBroken = {};
 
-  var audio = null;
+  var audio = null; /* активный музыкальный элемент: указатель на audioA/audioB */
+  var audioTwin = null; /* второй элемент для кроссфейда */
+  var fading = []; /* элементы, затухающие после смены трека */
   var ambient = null;
   var ambientLayer = "none";
   var ambientSrc = "";
@@ -274,6 +276,7 @@
     fonEnabled = !!value;
     writeFonEnabled(fonEnabled);
     if (!fonEnabled) {
+      killFading();
       if (audio) {
         try { audio.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
         audio.pause();
@@ -404,6 +407,48 @@
     fadeFrame = window.requestAnimationFrame(step);
   }
 
+  /* Затухание уходящего элемента: отдельная от fadeTo анимация,
+     чтобы старый трек молчал к моменту, когда новый набрал громкость. */
+  function fadeOutAndStop(el, duration) {
+    var start = el.volume;
+    var started = window.performance.now();
+    function step(now) {
+      var p = Math.min(1, (now - started) / duration);
+      el.volume = Math.max(0, start * (1 - p));
+      if (p < 1) window.requestAnimationFrame(step);
+      else {
+        el.pause();
+        try { el.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
+      }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  /* Принудительный тихий стоп всех уходящих элементов: выключение звука,
+     стоп сцены, уход вкладки — старый трек не должен доигрывать в тени. */
+  function killFading() {
+    fading.forEach(function (el) {
+      el.volume = 0;
+      el.pause();
+      try { el.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
+    });
+    fading = [];
+  }
+
+  /* Кроссфейд при смене трека «на ходу»: активный элемент уходит в
+     затухание, его двойник берёт новый трек и набирает громкость.
+     Смена беззвучного элемента — обычная подмена src, без церемоний. */
+  function swapMusic() {
+    var old = audio;
+    audio = audioTwin;
+    audioTwin = old;
+    if (old && !old.paused && old.volume > 0.02) {
+      fading.push(old);
+      fadeOutAndStop(old, 1200);
+    }
+    return old;
+  }
+
   function saveState() {
     if (!audio) return;
     writeSession(TRACK_KEY, currentTrack);
@@ -487,8 +532,17 @@
     if (!tracks[name] || name === currentTrack) return;
     currentTrack = name;
     if (!audio) return;
-    audio.src = tracks[name];
-    if (enabled) play();
+    var wasPlaying = enabled && fonEnabled && masterVolume > 0 && !audio.paused && audio.volume > 0.02;
+    if (wasPlaying) {
+      swapMusic();
+      audio.src = tracks[name];
+      audio.volume = 0;
+      play();
+    } else {
+      killFading();
+      audio.src = tracks[name];
+      if (enabled) play();
+    }
   }
 
   /* Явный стоп темы и слоя: повторный клик по активной сцене на стенде. */
@@ -498,6 +552,7 @@
       try { audio.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
       audio.pause();
     }
+    killFading();
     setLayer("none");
   }
 
@@ -510,6 +565,7 @@
     } else {
       stopSpeech(false);
       fadeTo(0, 320);
+      killFading();
       window.setTimeout(function () {
         if (!enabled) {
           if (audio) {
@@ -537,6 +593,7 @@
     if (!audio) return;
     if (doc.hidden) {
       saveState();
+      killFading();
       audio.pause();
       if (ambient) ambient.pause();
       stopSpeech(false);
@@ -934,6 +991,15 @@
     if (currentTrack && tracks[currentTrack]) audio.src = tracks[currentTrack];
     doc.body.appendChild(audio);
 
+    /* Двойник для кроссфейда: пустой, слушатели те же — активным
+       становится через swapMusic, все вызовы идут по указателю audio. */
+    audioTwin = doc.createElement("audio");
+    audioTwin.preload = "auto";
+    audioTwin.loop = true;
+    audioTwin.volume = 0;
+    audioTwin.setAttribute("aria-hidden", "true");
+    doc.body.appendChild(audioTwin);
+
     ambient = doc.createElement("audio");
     ambient.preload = "auto";
     ambient.loop = true;
@@ -945,13 +1011,16 @@
     }
     doc.body.appendChild(ambient);
 
-    audio.addEventListener("timeupdate", onTimeUpdate);
-    /* Ошибка одного трека (сбой сети, битая сцена) не должна хоронить
-       кнопку «Звук» до перезагрузки: остальные треки и эффекты живут. */
-    audio.addEventListener("error", function () {
-      if (!currentTrack || !tracks[currentTrack] || !button) return;
-      button.classList.add("is-blocked");
-      button.title = "Тема недоступна — выберите другую сцену или страницу";
+    [audio, audioTwin].forEach(function (el) {
+      el.addEventListener("timeupdate", onTimeUpdate);
+      /* Ошибка одного трека (сбой сети, битая сцена) не должна хоронить
+         кнопку «Звук» до перезагрузки: остальные треки и эффекты живут. */
+      el.addEventListener("error", function () {
+        if (el !== audio) return; /* ошибка уходящего элемента не тревожит */
+        if (!currentTrack || !tracks[currentTrack] || !button) return;
+        button.classList.add("is-blocked");
+        button.title = "Тема недоступна — выберите другую сцену или страницу";
+      });
     });
     doc.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", saveState);
