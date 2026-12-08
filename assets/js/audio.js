@@ -35,6 +35,24 @@
     station: "assets/audio/packs/station.mp3"
   };
 
+  /* Названия треков для системного плеера (наушники, шторка уведомлений). */
+  var TRACK_TITLES = {
+    rain: "Дождь — старый базовый трек",
+    paper: "Бумага — книга",
+    industry: "Индустрия — архив",
+    neon: "Неон — галерея",
+    signal: "Сигнал — о проекте",
+    "rain-heavy": "Сильный дождь — главная",
+    "city-night": "Ночной город — мир",
+    drone: "Дрон — часть 3",
+    machines: "Машины — часть 2",
+    "hum-low": "Низкий гул — часть 2",
+    sea: "Море — поддержка",
+    "siren-far": "Дальняя сирена — досье",
+    weave: "Полотно — граф связей",
+    station: "Станция без расписания — 404"
+  };
+
   var SAMPLE_BASE = "assets/audio/packs/";
   var SAMPLES = {
     click: "ui-click.mp3",
@@ -100,6 +118,7 @@
   var fxGain = null;
   var fxCompressor = null;
   var speaking = false;
+  var speechToken = 0; /* поколение очереди озвучки: stopSpeech бьёт токен, хвост молчит */
   var voice = null;
   var masterVolume = DEFAULT_VOLUME;
   var ambEnabled = true;
@@ -415,6 +434,17 @@
     }
   }
 
+  /* Системный плеер: название трека и кнопки play/pause наушников. */
+  function syncMediaSession() {
+    if (!window.MediaMetadata || !window.navigator || !("mediaSession" in window.navigator)) return;
+    try {
+      window.navigator.mediaSession.metadata = new window.MediaMetadata({
+        title: TRACK_TITLES[currentTrack] || "Соляной протокол",
+        artist: "Даро — архив Кассии"
+      });
+    } catch (error) { /* нет контекста — молча */ }
+  }
+
   function play() {
     if (!audio || !enabled || masterVolume <= 0 || !fonEnabled || !currentTrack || !tracks[currentTrack]) return;
     var level = musicLevel();
@@ -432,6 +462,7 @@
     fadeTo(level, 1100);
     playAmbient();
     if (button) button.classList.remove("is-blocked");
+    syncMediaSession();
   }
 
   function setLayer(name) {
@@ -707,11 +738,32 @@
   }
 
   function stopSpeech(withSound) {
+    speechToken += 1;
     if (hasSpeech()) window.speechSynthesis.cancel();
     speaking = false;
     markVoiceButtons(false);
     setDuck(1);
     if (withSound) effect("close");
+  }
+
+  /* Озвучка длинных текстов: у ряда браузеров utterance обрезается молча
+     (лимит ~15–32 тыс. символов; глава 12 — 15,6 тыс.). Режем по
+     предложениям на части до SPEECH_CHUNK и играем очередью. */
+  var SPEECH_CHUNK = 2200;
+
+  function splitSpeech(clean) {
+    if (clean.length <= SPEECH_CHUNK) return [clean];
+    var parts = [];
+    var rest = clean;
+    while (rest.length > SPEECH_CHUNK) {
+      var cut = rest.lastIndexOf(". ", SPEECH_CHUNK);
+      if (cut < SPEECH_CHUNK * 0.4) cut = rest.indexOf(". ", SPEECH_CHUNK * 0.4);
+      if (cut < 0) cut = SPEECH_CHUNK;
+      parts.push(rest.slice(0, cut + 1));
+      rest = rest.slice(cut + 1);
+    }
+    if (rest.trim()) parts.push(rest);
+    return parts;
   }
 
   function speak(text, sourceButton) {
@@ -724,29 +776,37 @@
     if (!clean) return;
     stopSpeech(false);
     if (!voice) voice = pickVoice();
-    var utterance = new window.SpeechSynthesisUtterance(clean);
-    utterance.lang = "ru-RU";
-    utterance.rate = 0.92;
-    utterance.pitch = 0.92;
-    utterance.volume = voiceLevel();
-    if (voice) utterance.voice = voice;
-    utterance.onstart = function () {
-      speaking = true;
-      markVoiceButtons(true, sourceButton);
-      setDuck(0.3);
-      if (sourceButton) sourceButton.classList.add("is-speaking");
-    };
-    utterance.onend = function () {
+    var parts = splitSpeech(clean);
+    var token = speechToken;
+    var index = 0;
+    function cleanup() {
       speaking = false;
       markVoiceButtons(false);
       setDuck(1);
-    };
-    utterance.onerror = function () {
-      speaking = false;
-      markVoiceButtons(false);
-      setDuck(1);
-    };
-    window.speechSynthesis.speak(utterance);
+      if (sourceButton) sourceButton.classList.remove("is-speaking");
+    }
+    function next() {
+      if (token !== speechToken) return; /* озвучку остановили — хвост молчит */
+      if (index >= parts.length) { cleanup(); return; }
+      var utterance = new window.SpeechSynthesisUtterance(parts[index++]);
+      utterance.lang = "ru-RU";
+      utterance.rate = 0.92;
+      utterance.pitch = 0.92;
+      utterance.volume = voiceLevel();
+      if (voice) utterance.voice = voice;
+      utterance.onstart = function () {
+        if (!speaking) {
+          speaking = true;
+          markVoiceButtons(true, sourceButton);
+          setDuck(0.3);
+          if (sourceButton) sourceButton.classList.add("is-speaking");
+        }
+      };
+      utterance.onend = next;
+      utterance.onerror = cleanup;
+      window.speechSynthesis.speak(utterance);
+    }
+    next();
     effect("hint");
   }
 
@@ -935,6 +995,16 @@
           effect("boot");
         }
       });
+    }
+
+    if (window.navigator && "mediaSession" in window.navigator) {
+      try {
+        window.navigator.mediaSession.setActionHandler("play", function () {
+          if (!enabled) setEnabled(true);
+          else play();
+        });
+        window.navigator.mediaSession.setActionHandler("pause", function () { setEnabled(false); });
+      } catch (error) { /* обработчик не поддержан — молча */ }
     }
 
     restorePosition();
