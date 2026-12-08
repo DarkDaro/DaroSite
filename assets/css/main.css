@@ -4602,8 +4602,96 @@ html[data-layer="2"] .layer-badge { display: inline-flex; }
   .layer-badge { left: 12px; bottom: 12px; }
 }
 
+/* Церемония переключения второго контура: терминальная шторка и скан. */
+.layer-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layer-curtain.is-live {
+  display: grid;
+  place-items: center;
+  background: rgba(4, 8, 14, 0.68);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: layer-curtain-in 1500ms both;
+}
+
+.layer-curtain.is-live.is-close { animation-duration: 850ms; }
+
+@keyframes layer-curtain-in {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.layer-curtain-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18%;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, rgba(255, 180, 84, 0.13), transparent);
+  animation: layer-scan 900ms linear both;
+}
+
+.layer-curtain.is-close .layer-curtain-scan { animation: layer-scan-back 750ms linear both; }
+
+@keyframes layer-scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(560%); }
+}
+
+@keyframes layer-scan-back {
+  from { transform: translateY(560%); }
+  to { transform: translateY(0); }
+}
+
+.layer-curtain-log {
+  display: grid;
+  gap: 7px;
+  min-width: min(340px, 82vw);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.layer-curtain-row {
+  padding-left: 10px;
+  border-left: 2px solid rgba(255, 180, 84, 0.5);
+  opacity: 0;
+  animation: layer-row-in 240ms both;
+}
+
+.layer-curtain-row:first-child { color: var(--bone); }
+
+@keyframes layer-row-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Живая точка контура: пульс, пока второй слой раскрыт. */
+html[data-layer="2"] .layer-badge-dot { animation: layer-pulse 2.2s ease-in-out infinite; }
+
+@keyframes layer-pulse {
+  0%, 100% { box-shadow: 0 0 9px var(--amber); }
+  50% { box-shadow: 0 0 18px var(--amber), 0 0 32px rgba(255, 180, 84, 0.35); }
+}
+
+@media (max-width: 680px) {
+  .layer-curtain-log { font-size: 11px; }
+}
+
 @media print {
   .layer-badge { display: none; }
+  .layer-curtain { display: none !important; }
   html[data-layer="2"] body::before { display: none; }
 }
 

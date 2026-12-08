@@ -571,8 +571,75 @@
     return "1";
   }
 
-  function setLayer(value) {
+  /* Пометки, которые раскрывает второй контур: швы, инлайн-швы,
+     служебные подписи галереи и ритмы читалки. */
+  function marksCount() {
+    return doc.querySelectorAll(".seam, .seam-inline, .g-service, .reader-beats").length;
+  }
+
+  function updateBadge() {
+    var badge = doc.querySelector(".layer-badge");
+    if (!badge) return;
+    var on = doc.documentElement.dataset.layer === "2";
+    badge.innerHTML = '<span class="layer-badge-dot"></span>' +
+      (on ? "Второй контур · пометок: " + marksCount() : "Второй контур");
+  }
+
+  function curtainEl() {
+    var el = doc.querySelector(".layer-curtain");
+    if (!el) {
+      el = doc.createElement("div");
+      el.className = "layer-curtain";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<div class="layer-curtain-scan"></div><div class="layer-curtain-log"></div>';
+      doc.body.appendChild(el);
+    }
+    return el;
+  }
+
+  /* Церемония переключения: терминальный лог диагностики с реальными
+     цифрами страницы + сканирующая полоса. При reduced-motion — нет. */
+  function playCurtain(on) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var seams = doc.querySelectorAll(".seam, .seam-inline").length;
+    var services = doc.querySelectorAll(".g-service").length;
+    var beats = doc.querySelectorAll(".reader-beats").length;
+    var lines = on ? [
+      "КОНТУР 2 // РАСШИРЕНИЕ ДОСТУПА",
+      "швов: " + seams,
+      "служебных подписей: " + services,
+      "ритмов читалки: " + beats,
+      "статус: раскрыто"
+    ] : [
+      "КОНТУР 2 // ЗАКРЫТИЕ",
+      "служебный доступ отозван",
+      "статус: архив / роман"
+    ];
+    if (on && seams + services + beats === 0) {
+      lines.splice(1, 3, "на этой странице пометок нет — они на других маршрутах");
+    }
+    var el = curtainEl();
+    var log = el.querySelector(".layer-curtain-log");
+    el.classList.add("is-live");
+    el.classList.toggle("is-close", !on);
+    log.innerHTML = "";
+    lines.forEach(function (line, i) {
+      var row = doc.createElement("div");
+      row.className = "layer-curtain-row";
+      row.textContent = line;
+      row.style.animationDelay = i * 110 + "ms";
+      log.appendChild(row);
+    });
+    window.clearTimeout(el._timer);
+    el._timer = window.setTimeout(function () {
+      el.classList.remove("is-live", "is-close");
+      log.innerHTML = "";
+    }, on ? 1500 : 850);
+  }
+
+  function setLayer(value, silent) {
     var layer = value === "2" ? "2" : "1";
+    var was = doc.documentElement.dataset.layer;
     doc.documentElement.dataset.layer = layer;
     var brandSub = doc.querySelector(".brand-sub");
     if (brandSub) brandSub.textContent = layer === "2" ? "второй контур" : "архив / роман";
@@ -583,10 +650,12 @@
       button.title = layer === "2" ? "Скрыть служебные пометки" : "Показать служебные пометки";
     });
     try { window.localStorage.setItem("sol-layer", layer); } catch (error) { /* без хранилища */ }
+    updateBadge();
+    if (!silent && was && was !== layer) playCurtain(layer === "2");
   }
 
   function initLayer() {
-    setLayer(readLayer());
+    setLayer(readLayer(), true);
     doc.querySelectorAll("[data-layer-toggle]").forEach(function (button) {
       button.addEventListener("click", function () {
         setLayer(doc.documentElement.dataset.layer === "2" ? "1" : "2");
