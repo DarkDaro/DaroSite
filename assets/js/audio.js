@@ -423,6 +423,16 @@
     if (enabled) play();
   }
 
+  /* Явный стоп темы и слоя: повторный клик по активной сцене на стенде. */
+  function stopTrack() {
+    currentTrack = "";
+    if (audio) {
+      try { audio.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
+      audio.pause();
+    }
+    setLayer("none");
+  }
+
   function setEnabled(value) {
     enabled = !!value;
     writeEnabled(enabled);
@@ -887,6 +897,7 @@
     setEnabled: setEnabled,
     setTrack: setTrack,
     setLayer: setLayer,
+    stopTrack: stopTrack,
     setAmbEnabled: setAmbEnabled,
     setAmbGain: setAmbGain,
     setMusicGain: setMusicGain,
