@@ -7,6 +7,7 @@
   var STORAGE_KEY = "sol-sound";
   var VOLUME_KEY = "sol-volume";
   var AMB_KEY = "sol-amb";
+  var FON_KEY = "sol-fon";
   var AMB_GAIN_KEY = "sol-amb-gain";
   var MUSIC_GAIN_KEY = "sol-music-gain";
   var FX_GAIN_KEY = "sol-fx-gain";
@@ -90,6 +91,7 @@
   var button = null;
   var enabled = true;
   var duck = 1; /* утопление музыки и слоя, пока звучит озвучка */
+  var fonEnabled = true; /* общий тумблер фоновой темы */
   var currentTrack = "rain";
   var fadeFrame = 0;
   var saveAt = 0;
@@ -190,6 +192,19 @@
     try { window.localStorage.setItem(AMB_KEY, value ? "1" : "0"); } catch (error) { /* без хранилища */ }
   }
 
+  function readFonEnabled() {
+    try {
+      var stored = window.localStorage.getItem(FON_KEY);
+      if (stored === "0") return false;
+      if (stored === "1") return true;
+    } catch (error) { /* без хранилища */ }
+    return true;
+  }
+
+  function writeFonEnabled(value) {
+    try { window.localStorage.setItem(FON_KEY, value ? "1" : "0"); } catch (error) { /* без хранилища */ }
+  }
+
   function readAmbGain() {
     try {
       var stored = parseFloat(window.localStorage.getItem(AMB_GAIN_KEY));
@@ -232,6 +247,28 @@
       ambient.volume = 0;
       ambient.pause();
     }
+  }
+
+  /* Общий тумблер фоновой темы: глушит и тему, и второй слой целиком.
+     Выбор трека при выключенном тумблере запоминается — включение вернёт звук. */
+  function setFonEnabled(value) {
+    fonEnabled = !!value;
+    writeFonEnabled(fonEnabled);
+    if (!fonEnabled) {
+      if (audio) {
+        try { audio.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
+        audio.pause();
+      }
+      if (ambient) {
+        ambient.volume = 0;
+        ambient.pause();
+      }
+    } else if (enabled) {
+      play();
+      playAmbient();
+      applyVolumes();
+    }
+    syncMixerControls();
   }
 
   function setAmbGain(value) {
@@ -288,8 +325,8 @@
   }
 
   function applyVolumes() {
-    if (audio) audio.volume = enabled ? musicLevel() * duck : 0;
-    if (ambient) ambient.volume = enabled && ambEnabled && ambientLayer !== "none" ? layerLevel() * duck : 0;
+    if (audio) audio.volume = enabled && fonEnabled ? musicLevel() * duck : 0;
+    if (ambient) ambient.volume = enabled && fonEnabled && ambEnabled && ambientLayer !== "none" ? layerLevel() * duck : 0;
     if (fxGain && fxContext) {
       fxGain.gain.setTargetAtTime(effectLevel(), fxContext.currentTime, 0.015);
     }
@@ -370,7 +407,7 @@
   }
 
   function playAmbient() {
-    if (!ambient || ambientLayer === "none" || !ambEnabled) return;
+    if (!ambient || ambientLayer === "none" || !ambEnabled || !fonEnabled) return;
     ambient.volume = layerLevel();
     var promise = ambient.play();
     if (promise && promise.catch) {
@@ -379,7 +416,7 @@
   }
 
   function play() {
-    if (!audio || !enabled || masterVolume <= 0 || !currentTrack || !tracks[currentTrack]) return;
+    if (!audio || !enabled || masterVolume <= 0 || !fonEnabled || !currentTrack || !tracks[currentTrack]) return;
     var level = musicLevel();
     audio.volume = level * 0.75;
     var promise = audio.play();
@@ -815,6 +852,7 @@
     enabled = readEnabled();
     masterVolume = readVolume();
     ambEnabled = readAmbEnabled();
+    fonEnabled = readFonEnabled();
     ambGain = readAmbGain();
     musicBus = readBusGain(MUSIC_GAIN_KEY);
     fxScale = readBusGain(FX_GAIN_KEY);
@@ -899,6 +937,7 @@
     setLayer: setLayer,
     stopTrack: stopTrack,
     setAmbEnabled: setAmbEnabled,
+    setFonEnabled: setFonEnabled,
     setAmbGain: setAmbGain,
     setMusicGain: setMusicGain,
     setFxGain: setFxGain,
@@ -913,6 +952,7 @@
     getState: function () {
       return {
         enabled: enabled,
+        fonEnabled: fonEnabled,
         track: currentTrack,
         layer: ambientLayer,
         ambEnabled: ambEnabled,
@@ -933,6 +973,8 @@
     }
   };
 
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init);
-  else init();
+  /* Скрипты подключены в конце body: header уже собран, body есть —
+     инициализируемся сразу, чтобы стенд и шапка читали живое состояние,
+     а не декларативные дефолты до DOMContentLoaded. */
+  init();
 })();
