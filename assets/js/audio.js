@@ -685,8 +685,15 @@
       .trim();
   }
 
-  function markVoiceButtons(active) {
+  function markVoiceButtons(active, source) {
     doc.querySelectorAll("[data-voice-chapter], [data-voice-kind]").forEach(function (item) {
+      if (active && source && item !== source) {
+        /* Играет одна озвучка: чужие кнопки сбрасываем, не помечаем. */
+        item.setAttribute("aria-pressed", "false");
+        if (item.dataset.defaultLabel) item.textContent = item.dataset.defaultLabel;
+        item.classList.remove("is-speaking");
+        return;
+      }
       item.setAttribute("aria-pressed", active ? "true" : "false");
       if (active) {
         if (!item.dataset.defaultLabel) item.dataset.defaultLabel = item.textContent;
@@ -725,7 +732,7 @@
     if (voice) utterance.voice = voice;
     utterance.onstart = function () {
       speaking = true;
-      markVoiceButtons(true);
+      markVoiceButtons(true, sourceButton);
       setDuck(0.3);
       if (sourceButton) sourceButton.classList.add("is-speaking");
     };
@@ -798,6 +805,7 @@
       var testKind = test.getAttribute("data-sound-test");
       if (testKind === "music") {
         if (!enabled) setEnabled(true);
+        if (!fonEnabled) setFonEnabled(true);
         if (audio) {
           audio.volume = 0;
           try { audio.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
@@ -878,11 +886,12 @@
     doc.body.appendChild(ambient);
 
     audio.addEventListener("timeupdate", onTimeUpdate);
+    /* Ошибка одного трека (сбой сети, битая сцена) не должна хоронить
+       кнопку «Звук» до перезагрузки: остальные треки и эффекты живут. */
     audio.addEventListener("error", function () {
-      if (button) {
-        button.disabled = true;
-        button.title = "Аудио недоступно";
-      }
+      if (!currentTrack || !tracks[currentTrack] || !button) return;
+      button.classList.add("is-blocked");
+      button.title = "Тема недоступна — выберите другую сцену или страницу";
     });
     doc.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", saveState);
@@ -920,7 +929,11 @@
       button.addEventListener("click", function () {
         if (enabled) effect("toggle");
         setEnabled(!enabled);
-        if (enabled) effect("boot");
+        if (enabled) {
+          /* «Звук» включает всё: если фон был выключен тумблером — вернуть. */
+          if (!fonEnabled) setFonEnabled(true);
+          effect("boot");
+        }
       });
     }
 
