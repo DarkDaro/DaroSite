@@ -657,13 +657,19 @@
     osc.stop(start + duration + 0.03);
   }
 
+  var noiseBuffers = {};
+
   function noise(duration, gainValue) {
     var ctx = ensureFx();
     if (!ctx) return;
     var length = Math.max(1, Math.floor(ctx.sampleRate * duration));
-    var buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    var data = buffer.getChannelData(0);
-    for (var i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+    var buffer = noiseBuffers[length];
+    if (!buffer) {
+      buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+      noiseBuffers[length] = buffer;
+    }
     var src = ctx.createBufferSource();
     src.buffer = buffer;
     var filter = ctx.createBiquadFilter();
