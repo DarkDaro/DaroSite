@@ -163,6 +163,7 @@
         '<div class="volume-row"><label for="mix-fx">Эффекты</label><input id="mix-fx" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-fx-gain aria-label="Громкость эффектов"><output class="volume-value" for="mix-fx" data-fx-gain-value>100%</output></div>' +
         '<div class="volume-row"><label for="mix-amb">Дождь и город</label><input id="mix-amb" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-amb-gain aria-label="Громкость второго слоя"><output class="volume-value" for="mix-amb" data-amb-gain-value>100%</output></div>' +
         '<p class="meta">«Дождь и город» — второй слой поверх базы: гул под машинами, дрон, сирена. Вкл-выкл слоя — на странице «Аудио-стенд».</p>' +
+        '<div class="volume-row"><button class="layer-toggle" type="button" data-preset-night aria-label="Включить ночной режим">Ночной режим</button><span class="meta">тише, эффекты минимум</span></div>' +
         '<div class="mixer-themes">' +
           '<div class="mixer-theme"><label for="mix-page-theme">Тема страницы</label><select id="mix-page-theme" data-page-theme><option value="archive">Архив</option><option value="polotno">Полотно</option><option value="sol">Соль</option></select></div>' +
           '<div class="mixer-theme"><label for="mix-ui-theme">Тема интерфейса</label><select id="mix-ui-theme" data-ui-theme><option value="gold">Золото</option><option value="steel">Сталь</option><option value="copper">Медь</option></select></div>' +
@@ -514,6 +515,19 @@
     }
 
     opener.addEventListener("click", open);
+    var nightPreset = dialog.querySelector("[data-preset-night]");
+    if (nightPreset) nightPreset.addEventListener("click", function () {
+      var ss = window.SolSound;
+      if (!ss) return;
+      if (ss.setEnabled) ss.setEnabled(true);
+      ss.setVolume(0.4);
+      ss.setMusicGain(0.6);
+      ss.setFxGain(0.3);
+      ss.setAmbGain(0.3);
+      if (ss.syncMixer) ss.syncMixer();
+      if (ss.syncVolume) ss.syncVolume();
+      uiSound("toggle");
+    });
     var closer = doc.querySelector("[data-close-mixer]");
     if (closer) closer.addEventListener("click", close);
     dialog.addEventListener("cancel", close);
