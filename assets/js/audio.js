@@ -527,6 +527,25 @@
     else ambient.volume = 0;
   }
 
+  /* Тихая предзагрузка: файл кладётся в кэш браузера без воспроизведения. */
+  var preloadEl = null;
+
+  function preloadTrack(name) {
+    if (!tracks[name]) return;
+    if (!preloadEl) {
+      preloadEl = doc.createElement("audio");
+      preloadEl.preload = "auto";
+      preloadEl.setAttribute("aria-hidden", "true");
+      preloadEl.volume = 0;
+      doc.body.appendChild(preloadEl);
+    }
+    if (preloadEl.dataset.t !== name) {
+      preloadEl.dataset.t = name;
+      preloadEl.src = tracks[name];
+      preloadEl.load();
+    }
+  }
+
   function setTrack(name, layer) {
     if (layer !== undefined) setLayer(layer);
     if (!tracks[name] || name === currentTrack) return;
@@ -1092,6 +1111,7 @@
     toggle: function () { setEnabled(!enabled); },
     setEnabled: setEnabled,
     setTrack: setTrack,
+    preloadTrack: preloadTrack,
     setLayer: setLayer,
     stopTrack: stopTrack,
     setAmbEnabled: setAmbEnabled,
