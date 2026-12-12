@@ -99,8 +99,14 @@
     confirm: 1.5, key: 1.6, splash: 1.3, bubble: 1.4, thunder: 0.9
   };
   var KEYS_LIMIT_MS = 1100;
-  var sampleEls = {};
+  /* Сэмплы живут в WebAudio-кэше (decodeAudioData): один fetch и один
+     раскодированный буфер на файл, воспроизведение — одноразовые
+     BufferSource. Ниже по памяти и дешевле на телефоне, чем десятки
+     <audio preload="auto"> с собственным медиа-конвейером у каждого. */
+  var sampleBuffers = {};
+  var sampleLoading = {};
   var sampleBroken = {};
+  var PREFETCH = ["click", "page", "open", "close", "toggle"];
 
   var audio = null; /* активный музыкальный элемент: указатель на audioA/audioB */
   var audioTwin = null; /* второй элемент для кроссфейда */
@@ -463,6 +469,7 @@
       doc.removeEventListener("keydown", wake, true);
       doc.removeEventListener("touchstart", wake, true);
       gestureArmed = false;
+      prefetchSamples();
       if (enabled) play();
     }
     doc.addEventListener("pointerdown", wake, true);
@@ -703,43 +710,75 @@
     src.start();
   }
 
+  function loadSample(name) {
+    /* Возвращает промис с AudioBuffer или null (сбой сети/декодирования). */
+    var file = SAMPLES[name];
+    if (!file || sampleBroken[name]) return Promise.resolve(null);
+    if (sampleBuffers[name]) return Promise.resolve(sampleBuffers[name]);
+    if (sampleLoading[name]) return sampleLoading[name];
+    var ctx = ensureFx();
+    if (!ctx) return Promise.resolve(null);
+    sampleLoading[name] = window.fetch(SAMPLE_BASE + file, { cache: "force-cache" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.arrayBuffer();
+      })
+      .then(function (raw) { return ctx.decodeAudioData(raw); })
+      .then(function (buffer) {
+        sampleBuffers[name] = buffer;
+        delete sampleLoading[name];
+        return buffer;
+      })
+      .catch(function () {
+        sampleBroken[name] = true;
+        delete sampleLoading[name];
+        return null;
+      });
+    return sampleLoading[name];
+  }
+
+  function prefetchSamples() {
+    /* Основные интерфейсные сэмплы тянутся после первого жеста, чтобы
+       первый клик не молчал и не ждал сети. */
+    PREFETCH.forEach(function (name) { loadSample(name); });
+  }
+
   function playSample(name) {
     var file = SAMPLES[name];
-    if (!file) return false;
-    if (sampleBroken[name]) return false;
-    var el = sampleEls[name];
-    if (!el) {
-      el = doc.createElement("audio");
-      el.preload = "auto";
-      el.setAttribute("aria-hidden", "true");
-      el.src = SAMPLE_BASE + file;
-      el.addEventListener("error", function () {
-        sampleBroken[name] = true;
+    if (!file || sampleBroken[name]) return false;
+    var ctx = ensureFx();
+    if (!ctx) return false;
+    var buffer = sampleBuffers[name];
+    if (!buffer) {
+      /* Первый проигрыш может застигнуть загрузку: стартуем fetch и
+         честно говорим «сэмпл будет», без фолбэка в синтез. */
+      loadSample(name).then(function (ready) {
+        if (ready && name === "click") playSample("click");
       });
-      sampleEls[name] = el;
-      doc.body.appendChild(el);
+      return true;
     }
-    try { el.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
-    el.volume = Math.min(1, effectLevel() * (SAMPLE_GAINS[name] || 1.8));
-    var promise = el.play();
-    if (promise && promise.catch) {
-      promise.catch(function () { /* автоплей ещё не разрешён — звука не будет до первого жеста */ });
-    }
+    var source = ctx.createBufferSource();
+    source.buffer = buffer;
+    var gain = ctx.createGain();
+    var level = Math.min(1, effectLevel() * (SAMPLE_GAINS[name] || 1.8));
+    gain.gain.value = level;
+    source.connect(gain);
+    gain.connect(fxGain);
     if (name === "page") {
-      /* Клавиши не рубятся посреди удара: короткий спад громкости, потом пауза. */
-      if (el._stopTimer) window.clearTimeout(el._stopTimer);
-      el._stopTimer = window.setTimeout(function () {
-        var full = el.volume;
-        var started = window.performance.now();
-        function fade(now) {
-          var p = Math.min(1, (now - started) / 130);
-          el.volume = full * (1 - p);
-          if (p < 1) window.requestAnimationFrame(fade);
-          else { el.pause(); el.volume = full; }
-        }
-        window.requestAnimationFrame(fade);
-      }, KEYS_LIMIT_MS);
+      /* Клавиши не рубятся посреди удара: короткий спад громкости, потом стоп. */
+      var start = ctx.currentTime + 0.01;
+      var fadeAt = start + KEYS_LIMIT_MS / 1000;
+      gain.gain.setValueAtTime(level, fadeAt);
+      gain.gain.linearRampToValueAtTime(0.0001, fadeAt + 0.13);
+      source.start(start);
+      source.stop(fadeAt + 0.15);
+    } else {
+      source.start(ctx.currentTime + 0.01);
     }
+    source.onended = function () {
+      source.disconnect();
+      gain.disconnect();
+    };
     return true;
   }
 
