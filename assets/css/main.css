@@ -4997,3 +4997,12 @@ html[data-layer="2"] .layer-badge-dot { animation: layer-pulse 2.2s ease-in-out 
     -webkit-backdrop-filter: none;
   }
 }
+
+/* Шапка на узких экранах (2026-12-08): бренд с подписью и пять кнопок
+   не помещаются в ряд — декоративная подпись прячется, иначе шапка
+   вылезает на 2px за границу экрана (392>390) и ломает ширину
+   документа. */
+@media (max-width: 480px) {
+  .brand-sub { display: none; }
+  .header-inner { gap: 2px; }
+}
