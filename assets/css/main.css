@@ -4864,6 +4864,31 @@ html[data-layer="2"] .layer-badge-dot { animation: layer-pulse 2.2s ease-in-out 
 :root[data-ui-theme="steel"] { --amber: #9fb6bd; --amber-dim: #7d949b; --amber-line: rgba(159, 182, 189, 0.45); }
 :root[data-ui-theme="copper"] { --amber: #c98a5e; --amber-dim: #a26f49; --amber-line: rgba(201, 138, 94, 0.45); }
 
+/* Ночь (2026-12-08): самый тёмный фон, приглушённый янтарь и убранные
+   свечения — для чтения в темноте без ярких пятен. */
+:root[data-ui-theme="night"] {
+  --ink: #020407;
+  --ink-2: #04060c;
+  --ink-3: #070a12;
+  --bone: #c9d2d8;
+  --bone-dim: #a7b3ba;
+  --fog: #5f6a72;
+  --fog-dark: #414a51;
+  --amber: #96835e;
+  --amber-dim: #74653f;
+  --amber-line: rgba(150, 131, 94, 0.34);
+  --line: rgba(201, 210, 216, 0.09);
+  --line-2: rgba(201, 210, 216, 0.18);
+  --cyan: #5d7f8a;
+  --pink: #a34f76;
+  --glow-cyan: rgba(93, 127, 138, 0.18);
+  --glow-pink: rgba(163, 79, 118, 0.16);
+}
+:root[data-ui-theme="night"] .cover-title span:first-child,
+:root[data-ui-theme="night"] .cover-title .second { filter: none; animation: none; }
+:root[data-ui-theme="night"] .page-head h1,
+:root[data-ui-theme="night"] .page-head .lead { text-shadow: none; }
+
 /* Компактная шапка на средних ширинах: подписи кнопок прячутся, строка не переполняется */
 
 @media (max-width: 1360px) {
@@ -4950,3 +4975,25 @@ html[data-layer="2"] .layer-badge-dot { animation: layer-pulse 2.2s ease-in-out 
 [data-fx-progress] { color: var(--amber); }
 /* Якоря под липкой шапкой */
 .section[id] { scroll-margin-top: 84px; }
+
+/* Мобильная экономия (2026-12-08): на сенсорных и узких экранах
+   тяжёлая непрерывная отрисовка отключается. Фоновые сканы и дрейфы
+   (body::before/::after, .cover::after) держат композитор занятым
+   каждый кадр, а backdrop-filter на липкой шапке и тулбаре красит
+   блюр поверх прокручиваемого контента — на телефоне это главный
+   источник подтормаживаний скролла. Десктоп не затронут. */
+@media (max-width: 720px), (pointer: coarse) {
+  body::before,
+  body::after,
+  .cover::after,
+  .cover-image::after,
+  .cover-title .second,
+  .signal-track,
+  .section-head .num { animation: none; }
+
+  .site-header,
+  .toolbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

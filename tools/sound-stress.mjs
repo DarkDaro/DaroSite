@@ -1,8 +1,11 @@
 /* Стресс-прогон звукового движка DaroSite: спам, гонки, деградации, повторяемость. */
-import { createStaticServer } from "/home/z/my-project/DaroSite/tools/server.mjs";
-import { loadPlaywright } from "/home/z/my-project/DaroSite/tools/global.mjs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createStaticServer } from "./server.mjs";
+import { loadPlaywright } from "./global.mjs";
 
-const server = createStaticServer("/home/z/my-project/DaroSite");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const server = createStaticServer(ROOT);
 await new Promise((r) => server.listen(0, r));
 const base = "http://127.0.0.1:" + server.address().port;
 const pw = await loadPlaywright();
