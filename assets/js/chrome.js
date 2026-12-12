@@ -166,7 +166,7 @@
         '<div class="volume-row"><button class="layer-toggle" type="button" data-preset-night aria-label="Включить ночной режим">Ночной режим</button><span class="meta">тише, эффекты минимум</span></div>' +
         '<div class="mixer-themes">' +
           '<div class="mixer-theme"><label for="mix-page-theme">Тема страницы</label><select id="mix-page-theme" data-page-theme><option value="archive">Архив</option><option value="polotno">Полотно</option><option value="sol">Соль</option></select></div>' +
-          '<div class="mixer-theme"><label for="mix-ui-theme">Тема интерфейса</label><select id="mix-ui-theme" data-ui-theme><option value="gold">Золото</option><option value="steel">Сталь</option><option value="copper">Медь</option></select></div>' +
+          '<div class="mixer-theme"><label for="mix-ui-theme">Тема интерфейса</label><select id="mix-ui-theme" data-ui-theme><option value="gold">Золото</option><option value="steel">Сталь</option><option value="copper">Медь</option><option value="night">Ночь</option></select></div>' +
         "</div>" +
       "</div>" +
     "</dialog>";
@@ -535,15 +535,18 @@
       if (event.target === dialog) close();
     });
     dialog.addEventListener("change", function (event) {
-      var pageSelect = event.target.closest ? event.target.closest("[data-page-theme]") : null;
-      var uiSelect = event.target.closest ? event.target.closest("[data-ui-theme]") : null;
-      if (pageSelect) {
-        doc.documentElement.dataset.pageTheme = pageSelect.value;
-        writeTheme("sol-page-theme", pageSelect.value);
+      /* matches, а не closest: <html data-page-theme> — предок диалога,
+         closest находил его от селекта интерфейса, и тема интерфейса
+         молча перезаписывала тему страницы (баг ночного режима). */
+      var target = event.target;
+      if (!target.matches) return;
+      if (target.matches("[data-page-theme]")) {
+        doc.documentElement.dataset.pageTheme = target.value;
+        writeTheme("sol-page-theme", target.value);
         uiSound("toggle");
-      } else if (uiSelect) {
-        doc.documentElement.dataset.uiTheme = uiSelect.value;
-        writeTheme("sol-ui-theme", uiSelect.value);
+      } else if (target.matches("[data-ui-theme]")) {
+        doc.documentElement.dataset.uiTheme = target.value;
+        writeTheme("sol-ui-theme", target.value);
         uiSound("toggle");
       }
     });
