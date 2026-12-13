@@ -824,3 +824,6 @@
   Фабула по границам OPEN_FULL=5, OPEN_PREVIEW=10), итоговая строка.
 - PROJECT-META, BACKLOG, TECH-DEBT проверены grep'ом — устаревших
   формулировок «34 из 34» не содержат; BACKLOG уже фиксировал модель.
+- инцидент CI: deploy-pages на ec6d1a3 упал при зелёном build и гейтах
+  (инфраструктура Pages, не содержимое); перезапуск упавшего джоба
+  через API — deploy completed/success, check-prod 20/20.
