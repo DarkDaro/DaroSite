@@ -632,8 +632,10 @@
       "служебный доступ отозван",
       "статус: архив / роман"
     ];
+    var part = doc.body.dataset.part;
+    if (on && part) lines.splice(1, 0, "часть " + part + " — слой плотнеет");
     if (on && seams + services + beats === 0) {
-      lines.splice(1, 3, "на этой странице пометок нет — они на других маршрутах");
+      lines.splice(2, 3, "на этой странице пометок нет — они на других маршрутах");
     }
     var el = curtainEl();
     var log = el.querySelector(".layer-curtain-log");
