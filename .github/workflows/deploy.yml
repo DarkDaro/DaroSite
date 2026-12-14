@@ -62,7 +62,18 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - id: deployment
+        uses: actions/deploy-pages@v4
+
+      # Pages периодически отдаёт «Deployment failed, try again later»
+      # при зелёном артефакте; один повтор через минуту снимает это
+      # без ручных перезапусков.
+      - name: Пауза перед повтором
+        if: failure() && steps.deployment.conclusion == 'failure'
+        run: sleep 60
+
+      - id: deployment_retry
+        if: failure() && steps.deployment.conclusion == 'failure'
         uses: actions/deploy-pages@v4
