@@ -849,3 +849,16 @@
   URL). 404.html вне sitemap корректно. Atom-фид проверен: формат
   entry, последняя запись — глава 5, соответствует модели доступа.
 - гейты: check-links OK (22/173), XML валиден ElementTree.
+
+## 2026-12-11 (звуковые приёмки — отдельный гейт)
+
+- d9e466f — звуковой гейт обособлен: .github/workflows/sound.yml —
+  изолированный джоб (playwright ставится только там), автозапуск
+  по paths на звук (audio.js, app.js, chrome.js, assets/audio,
+  sounds.html, инструмент и его зависимости) + workflow_dispatch;
+  sound-stress.mjs научен падать (exit 1 при errors, раньше только
+  печатал JSON) и добавлен как npm run sound.
+- ответ на вопрос «почему тесты долгие»: тяжёлое — browser-
+  автоматизация qa/mobile/interactions (~1100 строк Playwright),
+  в CI они никогда не входили; основной деплой-пайплайн ~2 мин и
+  не менялся. Первый прогон нового гейта: success.
