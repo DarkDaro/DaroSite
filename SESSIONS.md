@@ -876,3 +876,15 @@
   mobile-perf не умел падать (теперь exitCode 1 при errors),
   дубль page.close() в sound-stress снят, требование playwright для
   локальных npm-наборов задокументировано в MAINTENANCE.
+
+## 2026-12-11 (playwright в репозитории, кэш звукового гейта)
+
+- d1be03a — playwright 1.57 в devDependencies с package-lock.json
+  (node_modules вне гита); sound.yml: npm ci по lockfile, кэш
+  браузеров Playwright (~/.cache/ms-playwright) с ключом по хешу
+  lockfile, npm-кэш setup-node.
+- инцидент: первый прогон упал — ubuntu-latest поднялся до 26.04,
+  playwright 1.57 её не поддерживает; 3379361 — пин гейта на
+  ubuntu-24.04 до обновления playwright.
+- замер эффекта: первый прогон ~4 мин (скачивание), повторный
+  workflow_dispatch — success за ~96 сек (браузеры из кэша).
