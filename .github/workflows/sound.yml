@@ -1,0 +1,49 @@
+# Звуковые приёмки отдельным гейтом: стресс-прогон звукового движка
+# в изолированном джобе, параллельно с деплоем. Запускается только
+# когда правятся звук, страницы-потребители или сам инструмент —
+# пуш-гейт деплоя остаётся лёгким (см. rules/ci-gates.md).
+#
+# Плейwright ставится только здесь; основной пайплайн не зависит от
+# браузерной автоматизации.
+
+name: Звуковые приёмки
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/js/audio.js'
+      - 'assets/js/app.js'
+      - 'assets/js/chrome.js'
+      - 'assets/audio/**'
+      - 'sounds.html'
+      - 'tools/sound-stress.mjs'
+      - 'tools/global.mjs'
+      - 'tools/server.mjs'
+      - '.github/workflows/sound.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sound-tests
+  cancel-in-progress: true
+
+jobs:
+  sound:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Playwright в изоляции гейта
+        run: |
+          npm install playwright --no-save
+          npx playwright install --with-deps chromium
+
+      - name: Стресс-прогон звукового движка
+        run: node tools/sound-stress.mjs

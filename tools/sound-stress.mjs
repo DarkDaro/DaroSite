@@ -247,3 +247,10 @@ const errors = [];
 console.log(JSON.stringify({ out, errors }, null, 1));
 await browser.close();
 server.close();
+/* Гейт: ошибка звука — красный прогон. */
+if (errors.length) {
+  console.log("sound-stress: FAIL — ошибок " + errors.length);
+  process.exitCode = 1;
+} else {
+  console.log("sound-stress: OK — секций " + Object.keys(out).length);
+}
