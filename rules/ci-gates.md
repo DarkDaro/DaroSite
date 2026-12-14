@@ -61,8 +61,18 @@ for p in / /about /gallery; do curl -s -o /dev/null -w "%{http_code} $p\n" http:
 1. чек-аут репозитория;
 2. гейты: `check-links.mjs` + `check-slop.py` — падение ломает деплой;
 3. сборка чистой копии сайта в `out/` (исключения служебных папок
-   зашиты явно — это и защита от утечки `rules/`, `scripts/` на прод);
-4. публикация `out/` на GitHub Pages.
+   зашиты явно — это и защита от утечки `rules/`, `scripts/`,
+   `package.json`, `package-lock.json` на прод; новая служебная
+   папка или файл допускается на прод только явным решением);
+4. публикация `out/` на GitHub Pages; при транзиентном сбое Pages —
+   пауза 60 секунд и один повтор.
+
+Отдельно — звуковой гейт `.github/workflows/sound.yml`: изолированный
+джоб (playwright из devDependencies, `npm ci` по lockfile, кэш
+браузеров по хешу lockfile, runner пин на ubuntu-24.04), запускается
+только при правках звука (`paths` в воркфлоу) или вручную; гоняет
+`tools/sound-stress.mjs`, ошибки = exit 1. От пайплайна деплоя не
+зависит и его не замедляет.
 
 ## 5. После пуша
 

@@ -24,7 +24,7 @@ var MUST_200 = [
   "assets/js/app.js",
   "assets/audio/packs/ui-click.mp3"
 ];
-var MUST_404 = ["rules/", "scripts/", "tools/", "SESSIONS.md", "package.json", "нет-такой-страницы.html"];
+var MUST_404 = ["rules/", "scripts/", "tools/", "SESSIONS.md", "package.json", "package-lock.json", "нет-такой-страницы.html"];
 
 var failed = 0;
 

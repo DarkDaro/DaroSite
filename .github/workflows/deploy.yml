@@ -45,6 +45,7 @@ jobs:
             --exclude 'rules' \
             --exclude '*.md' \
             --exclude 'package.json' \
+            --exclude 'package-lock.json' \
             --exclude 'opencode.json' \
             --exclude 'out'
           touch out/.nojekyll
