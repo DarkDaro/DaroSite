@@ -32,7 +32,9 @@ concurrency:
 
 jobs:
   sound:
-    runs-on: ubuntu-latest
+    # ubuntu-latest сейчас = 26.04, Playwright 1.57 её не поддерживает;
+    # пин на 24.04 до обновления playwright.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
