@@ -24,5 +24,8 @@
     "sound": "node tools/sound-stress.mjs",
     "audit": "npm run content && npm run html && npm run assets && npm run crawl",
     "test": "npm run check && npm run qa && npm run mobile && npm run interactions"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
   }
 }

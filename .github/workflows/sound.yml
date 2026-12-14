@@ -39,10 +39,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      - name: Playwright в изоляции гейта
+      # Браузеры Playwright живут в кэше runner'а: скачиваются один раз
+      # на изменение package-lock.json, дальше берутся из кэша.
+      - name: Кэш браузеров Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Playwright из devDependencies
         run: |
-          npm install playwright --no-save
+          npm ci
           npx playwright install --with-deps chromium
 
       - name: Стресс-прогон звукового движка
