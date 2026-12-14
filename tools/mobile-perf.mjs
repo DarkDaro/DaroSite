@@ -124,5 +124,7 @@ for (const route of ROUTES) {
 
 console.log(JSON.stringify(out, null, 2));
 console.log("errors:", errors.length ? errors.slice(0, 10) : "none");
+/* Ошибка в прогоне — красный код выхода, как у других гейтов. */
+if (errors.length) process.exitCode = 1;
 await closeBrowser(browser);
 await closeServer(server);

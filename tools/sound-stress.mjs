@@ -241,7 +241,6 @@ const errors = [];
   const played = await page.evaluate(() => window.__played);
   out.p404 = { played };
   await page.close();
-  await page.close();
 }
 
 console.log(JSON.stringify({ out, errors }, null, 1));

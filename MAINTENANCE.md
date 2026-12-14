@@ -64,7 +64,7 @@ npm test
 npm run clean
 ```
 
-`npm run quick` нужен для быстрой проверки во время работы. `npm test` запускает полный набор перед коммитом.
+`npm run quick` нужен для быстрой проверки во время работы. `npm test` запускает полный набор перед коммитом. Браузерные наборы (`quick`, `qa`, `mobile`, `mobile-perf`, `interactions`, `sound`) требуют Playwright: `npm install playwright --no-save && npx playwright install chromium`; в CI он ставится только в звуковом гейте, основной пайплайн от него не зависит.
 
 `npm run clean` (tools/clean-chars.mjs) проверяет тексты и комментарии на иероглифы, символы полной ширины и невидимый мусор. Отчёт: выход 1, если находки есть. Чистка на месте: `npm run clean -- --fix`. Статусы задач (☐, ▶, ✅) и скобки плейсхолдеров из правил защищены whitelist.
 
