@@ -37,7 +37,10 @@ URL `https://darkdaro.github.io/DaroSite/`, 404.html — корневые ссы
 `/DaroSite/…` (правильно для 404 под проектным путём). CI:
 `.github/workflows/deploy.yml` — гейты → чистая копия в `out/` (без
 `.git*`, `.github`, tools/, scripts/, rules/, *.md, package.json,
-opencode.json) → Pages. Режим Pages — `build_type=workflow`: инцидент
+package-lock.json, opencode.json) → Pages; при сбое Pages — один
+повтор через 60с. Отдельный звуковой гейт `.github/workflows/sound.yml`
+(изолированный джоб, playwright из devDependencies с кэшем браузеров,
+запуск только при правках звука) — см. rules/ci-gates.md, § 4. Режим Pages — `build_type=workflow`: инцидент
 2026-11-22 снят (легаси-билд ветки перекрывал артефакт, сырой репозиторий
 уходил на прод); рецепт и вывод — SESSIONS.md и rules/ci-gates.md, § 5.
 Если пуш или API отдают 401 — токен в `.gt` отозван, запросить новый у

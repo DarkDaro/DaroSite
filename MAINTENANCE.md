@@ -60,11 +60,12 @@ npm run check
 npm run qa
 npm run mobile
 npm run interactions
+npm run sound
 npm test
 npm run clean
 ```
 
-`npm run quick` нужен для быстрой проверки во время работы. `npm test` запускает полный набор перед коммитом. Браузерные наборы (`quick`, `qa`, `mobile`, `mobile-perf`, `interactions`, `sound`) требуют Playwright: `npm install playwright --no-save && npx playwright install chromium`; в CI он ставится только в звуковом гейте, основной пайплайн от него не зависит.
+`npm run quick` нужен для быстрой проверки во время работы. `npm test` запускает полный набор перед коммитом. Браузерные наборы (`quick`, `qa`, `mobile`, `mobile-perf`, `interactions`, `sound`) требуют Playwright из devDependencies (`npm install`, `npx playwright install chromium`); в CI он кэшируется в звуковом гейте, основной пайплайн от него не зависит.
 
 `npm run clean` (tools/clean-chars.mjs) проверяет тексты и комментарии на иероглифы, символы полной ширины и невидимый мусор. Отчёт: выход 1, если находки есть. Чистка на месте: `npm run clean -- --fix`. Статусы задач (☐, ▶, ✅) и скобки плейсхолдеров из правил защищены whitelist.
 
@@ -102,7 +103,8 @@ npm run clean
 | `assets/audio/` | Пять MP3-тем для разделов сайта |
 | `assets/fonts/` | Локальные файлы шрифтов |
 | `tools/` | Node-инструменты: сервер, проверки, QA, синтез музыки |
-| `package.json` | Команды `npm run serve`, `npm run seo`, `npm run check`, `npm run qa`, `npm run music`, `npm test` |
+| `package.json`, `package-lock.json` | Команды `npm run serve`, `npm run seo`, `npm run check`, `npm run qa`, `npm run music`, `npm run sound`, `npm test`; lockfile фиксирует playwright для звукового гейта |
+| `.github/workflows/` | deploy.yml (гейты + Pages, ретрай) и sound.yml (звуковой гейт) |
 | `robots.txt` | Правила обхода и ссылка на sitemap |
 | `sitemap.xml` | Карта публичных страниц |
 | `.nojekyll` | Отключение обработки Jekyll на GitHub Pages |
