@@ -3818,6 +3818,16 @@ html[data-layer="2"] body[data-part="3"] .plate img { opacity: 0.72; }
 html[data-layer="2"] body[data-part="3"] .seam { border-left-color: var(--amber-line); }
 html[data-layer="2"] body[data-part="3"] .reader-beats { border-left: 1px solid var(--amber-line); padding-left: 10px; }
 
+/* Часть 1 — слой только маркер: шов с базовой линией, без допусков */
+
+/* Часть 2 — слой проступает: шов и фабула читалки получают линию допуска */
+html[data-layer="2"] body[data-part="2"] .seam { border-left-color: var(--amber-line); }
+html[data-layer="2"] body[data-part="2"] .reader-beats { border-left: 1px solid var(--amber-line); padding-left: 10px; }
+
+/* Часть 3 — слой говорит: двойная линия шва и отмеченные пометки */
+html[data-layer="2"] body[data-part="3"] .seam { box-shadow: inset 2px 0 0 var(--amber-dim); }
+html[data-layer="2"] body[data-part="3"] .reader-notes { border-left-color: var(--amber-line); }
+
 @media (max-width: 900px) {
   .document-grid { grid-template-columns: 1fr; }
   .timeline-item { grid-template-columns: 1fr; gap: 8px; }
