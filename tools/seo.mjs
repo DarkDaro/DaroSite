@@ -130,6 +130,8 @@ function jsonLdFor(file, title, description, canonical) {
   return '<script type="application/ld+json">' + JSON.stringify({ "@context": "https://schema.org", "@graph": graph }) + "</script>";
 }
 
+const NOINDEX_PAGES = new Set(["pitch.html", "publishers.html", "support.html"]);
+
 function seoBlock(file, title, description, canonical) {
   const type = file === "book.html" ? "book" : file === "pitch.html" ? "article" : "website";
   const image = ogImageFor(file);
@@ -139,7 +141,7 @@ function seoBlock(file, title, description, canonical) {
     '<link rel="alternate" hreflang="x-default" href="' + attr(canonical) + '">',
     '<link rel="sitemap" type="application/xml" href="' + BASE + 'sitemap.xml">',
     '<meta name="author" content="' + attr(SITE.meta.author || "Илья Верес") + '">',
-    '<meta name="robots" content="' + (file === "pitch.html" ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1") + '">',
+    '<meta name="robots" content="' + (NOINDEX_PAGES.has(file) ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1") + '">',
     '<meta property="og:locale" content="ru_RU">',
     '<meta property="og:site_name" content="Соляной протокол">',
     '<meta property="og:type" content="' + type + '">',
@@ -195,7 +197,6 @@ const sitemapPages = [
   ["", "1.0", "weekly"],
   ["book.html", "0.9", "weekly"],
   ["about.html", "0.7", "monthly"],
-  ["support.html", "0.5", "monthly"],
   ["characters.html", "0.7", "monthly"],
   ["locations.html", "0.7", "monthly"],
   ["world.html", "0.7", "monthly"],
@@ -205,7 +206,6 @@ const sitemapPages = [
   ["graph.html", "0.7", "monthly"],
   ["gallery.html", "0.7", "monthly"],
   ["library.html", "0.6", "monthly"],
-  ["publishers.html", "0.6", "monthly"],
   ["corporations.html", "0.5", "monthly"],
   ["implants.html", "0.5", "monthly"],
   ["weapons.html", "0.5", "monthly"]

@@ -205,9 +205,7 @@
     var heading = showHeading === false ? "" : '<p class="eyebrow">контакт для прав</p>';
     if (!actions.length) {
       return '<div class="contact-block">' + heading +
-        '<p>' + esc(contact.note || "Запросы на рукопись и права: через архив проекта.") + '</p>' +
-        '<div class="sub-actions"><button type="button" class="filter-toggle" disabled aria-disabled="true">Email не указан</button><button type="button" class="filter-toggle" disabled aria-disabled="true">Telegram не указан</button></div>' +
-        '<p class="meta mt-16">Кнопки станут активными, когда контакты появятся.</p></div>';
+        '<p>' + esc(contact.note || "Запросы на рукопись и права: через архив проекта.") + '</p></div>';
     }
     return '<div class="contact-block">' + heading +
       '<p>' + esc(contact.note || "Запросы на рукопись и права.") + '</p>' +
@@ -801,7 +799,6 @@
       '<section class="section"><div class="wrap note">' +
         '<div><p class="eyebrow">запрос</p><h2 class="mt-16">Как получить рукопись</h2></div>' +
         '<div class="note-body"><p>Напишите автору: коротко о себе, издании или агентстве и ожидаемых сроках чтения. В ответ уходит полная рукопись одним файлом (docx) вместе с синопсисом по частям и данными о персонажах.</p>' +
-        '<p class="meta mt-16">Контакт: 【контакт появится позже】</p>' +
         '<p class="meta mt-8">Материалы сайта свободны для ознакомления. Цитирование открытых глав с указанием автора и ссылкой на архив.</p></div>' +
       "</div></section>" +
       seamBlock(SITE.seams.about);
@@ -1436,7 +1433,7 @@
     var volume = window.SolSound && window.SolSound.getVolume ? Math.round(window.SolSound.getVolume() * 100) : 70;
 
     main.innerHTML = pageHead("Архив / автор", "Илья Верес", "Пишет мокрый биотех-детектив и мрачную фантастику. Живёт в городе, где тоже идёт дождь по расписанию.", ["демонстрационный автор", "1 роман", "1 повесть", "1 сборник", "1 артбук"]) +
-      '<section class="section"><div class="wrap author-grid"><div class="author-portrait"><span class="author-monogram" aria-hidden="true">ИВ</span><p class="meta mt-8">фотография автора не публикуется</p></div><div class="author-body"><p class="eyebrow">кратко</p><p class="lead mt-16">Илья Верес родился в портовом городе, который позже стал Кассием. Работал грузчиком, техником связи и архивистом. В 2026 году вышли сборник «Мокрый след» и роман «Соляной протокол». Книга писалась как архив: с документами, досье и служебными пометками на полях.</p><p>Верес не любит интервью и не появляется на фотографиях. В архиве нет ни одного его портрета. Это не мистификация, а привычка: он считает, что автор должен быть слышен, а не виден.</p><p class="quote">Я пишу не о будущем. Я пишу о настоящем, у которого отключили рекламу.</p><div class="note-sign">Илья Верес / Кассий</div><div class="sub-actions"><a class="link-arrow" href="support.html">Поддержать автора</a></div></div></div></section>' +
+      '<section class="section"><div class="wrap author-grid"><div class="author-portrait"><span class="author-monogram" aria-hidden="true">ИВ</span><p class="meta mt-8">фотография автора не публикуется</p></div><div class="author-body"><p class="eyebrow">кратко</p><p class="lead mt-16">Илья Верес родился в портовом городе, который позже стал Кассием. Работал грузчиком, техником связи и архивистом. В 2026 году вышли сборник «Мокрый след» и роман «Соляной протокол». Книга писалась как архив: с документами, досье и служебными пометками на полях.</p><p>Верес не любит интервью и не появляется на фотографиях. В архиве нет ни одного его портрета. Это не мистификация, а привычка: он считает, что автор должен быть слышен, а не виден.</p><p class="quote">Я пишу не о будущем. Я пишу о настоящем, у которого отключили рекламу.</p><div class="note-sign">Илья Верес / Кассий</div></div></div></section>' +
       '<section class="section" id="project"><div class="wrap"><div class="section-head"><span class="num">01 / проект</span><h2>Как устроен архив</h2></div><div class="note"><div><p class="meta">офлайн</p><p class="meta">без сервера</p><p class="meta">без сбора данных</p></div><div class="note-body"><p>Это артбук-архив романа «Соляной протокол», а не магазин и не промо-страница. Сайт открывается с диска, не требует установки и не делает внешних запросов. Книга, автор, город и персонажи вымышлены.</p><p>Роман публикуется по журнальной модели, а не разом. Целиком открыты главы 1-5. Главы 6-10 показаны фрагментом: три первых абзаца, шторка архива и объём главы, чтобы был виден масштаб рукописи. Главы 11-34 хранятся в архиве и открываются по мере подготовки. Это не скрытость, а ритм: тексты существуют, но читаются в том порядке, в котором задуманы.</p><p><b>С чего начать.</b> Читателю — глава 1, дальше по содержанию в разделе «Книга». Исследователю мира — «Разрез Кассия», персонажи и хронология. Издателю — контакт для прав в разделе ниже: полная рукопись (34 главы) существует целиком и передаётся по запросу.</p><p>Шрифты Cormorant, Literata и IBM Plex Mono лежат в файлах страницы. Поиск работает на локальном Fuse.js. Все изображения приведены к локальным размерам и тонированы.</p></div></div></div></section>' +
       '<section class="section" id="credits"><div class="wrap"><div class="section-head"><span class="num">02 / кредиты</span><h2>Изображения и лицензии</h2></div><div class="credit-list">' + credits + '</div><p class="meta mt-24">Фотографии тонированы и кадрированы для демонстрационного макета. Оригиналы доступны по ссылкам «источник».</p></div></section>' +
       '<section class="section"><div class="wrap"><div class="section-head"><span class="num">03 / техника</span><h2>Что внутри</h2></div><div class="card-grid card-grid--3"><div class="info-card"><h3>Шрифты</h3><p class="meta meta--plain">Cormorant, Literata, IBM Plex Mono. SIL Open Font License, файл assets/fonts/OFL.txt.</p></div><div class="info-card"><h3>Поиск</h3><p class="meta meta--plain">Fuse.js 7.5.0, MIT. Индекс собирается на клиенте из локального файла данных.</p></div><div class="info-card"><h3>Сборка</h3><p class="meta meta--plain">HTML, CSS и обычный JavaScript. Без сборщика и без сетевых запросов. Данные лежат в локальном файле data.js и загружаются вместе со страницей.</p></div></div></div></section>' +
@@ -1451,17 +1448,14 @@
 
   function renderSupport() {
     var support = SITE.support || {};
-    var platforms = (support.platforms || []).map(function (p) {
-      var url = String(p.url || "").trim();
-      var action = url
-        ? '<a class="support-btn" href="' + esc(url) + '" target="_blank" rel="noopener">Открыть ' + esc(p.name) + "</a>"
-        : '<span class="support-btn support-btn--pending" aria-disabled="true" title="Адрес платформы будет добавлен">Ссылку добавить</span>';
-      return '<article class="support-card" data-platform="' + esc(p.id) + '"><p class="eyebrow">' + esc(p.label) + "</p><h2>" + esc(p.name) + "</h2><p>" + esc(p.text) + '</p><div class="support-actions">' + action + "</div></article>";
+    var platforms = (support.platforms || []).filter(function (p) {
+      return String(p.url || "").trim();
+    }).map(function (p) {
+      return '<article class="support-card" data-platform="' + esc(p.id) + '"><p class="eyebrow">' + esc(p.label) + "</p><h2>" + esc(p.name) + "</h2><p>" + esc(p.text) + '</p><div class="support-actions"><a class="support-btn" href="' + esc(String(p.url).trim()) + '" target="_blank" rel="noopener">Открыть ' + esc(p.name) + "</a></div></article>";
     }).join("");
     main.innerHTML = pageHead("Архив / поддержка", "Поддержать автора", support.lead || "", ["boosty", "telegram", "donationalerts", "архив остаётся бесплатным"]) +
-      '<section class="section--tight"><div class="wrap"><div class="card-grid card-grid--3 support-grid">' + platforms + '</div>' +
-      (support.note ? '<p class="meta mt-24">' + esc(support.note) + "</p>" : "") +
-      '</div></section><section class="section"><div class="wrap">' + contactBlock(false) + "</div></section>";
+      (platforms ? '<section class="section--tight"><div class="wrap"><div class="card-grid card-grid--3 support-grid">' + platforms + '</div></div></section>' : "") +
+      '<section class="section"><div class="wrap">' + contactBlock(false) + "</div></section>";
     document.title = "Поддержать автора / Соляной протокол";
   }
 
