@@ -1970,87 +1970,247 @@
         '<h2 class="aside-title">Связи</h2><div class="relation-list">' + relations + '</div><h2 class="aside-title">Слой 2</h2><p class="seam">' + esc(item.seam) + "</p></aside></div>";
   }
 
-  function mapMarker(item) {
+  function mapLabel(item) {
     var point = item.map || { x: 0, y: 0 };
-    var labelX = point.x + 20;
-    var anchor = "start";
-    if (point.x > 980) {
-      labelX = point.x - 20;
-      anchor = "end";
+    if (item.id === "salt-fields") return { x: point.x, y: 542, anchor: "middle" };
+    if (point.x > 900) return { x: point.x - 30, y: point.y + 4, anchor: "end" };
+    return { x: point.x + 30, y: point.y + 4, anchor: "start" };
+  }
+
+  function mapLinks(items) {
+    var edges = [];
+    for (var i = 0; i < items.length; i++) {
+      for (var j = i + 1; j < items.length; j++) {
+        var a = items[i];
+        var b = items[j];
+        if (!a.map || !b.map) continue;
+        var shared = (a.related || []).filter(function (id) {
+          return (b.related || []).indexOf(id) !== -1;
+        });
+        if (!shared.length) continue;
+        edges.push({ a: a.id, b: b.id, shared: shared.map(entityName) });
+      }
     }
-    return '<g class="map-node" data-map-id="' + esc(item.id) + '" role="button" tabindex="0" aria-label="' + esc(item.name) + '">' +
-      '<circle class="map-node-halo" cx="' + point.x + '" cy="' + point.y + '" r="14"></circle>' +
-      '<circle class="map-node-dot" cx="' + point.x + '" cy="' + point.y + '" r="5"></circle>' +
-      '<text class="map-node-label" x="' + labelX + '" y="' + (point.y + 4) + '" text-anchor="' + anchor + '">' + esc(item.name) + '</text>' +
+    return edges;
+  }
+
+  function mapLinkGeometry(edge) {
+    var a = findLocation(edge.a);
+    var b = findLocation(edge.b);
+    if (!a || !b || !a.map || !b.map) return null;
+    var x1 = a.map.x;
+    var y1 = a.map.y;
+    var x2 = b.map.x;
+    var y2 = b.map.y;
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    var bend = Math.min(48, Math.max(22, dist * 0.16));
+    var nx = -dy / dist;
+    var ny = dx / dist;
+    var cx = (x1 + x2) / 2 + nx * bend;
+    var cy = (y1 + y2) / 2 + ny * bend;
+    return {
+      d: "M" + x1 + " " + y1 + " Q " + cx.toFixed(1) + " " + cy.toFixed(1) + " " + x2 + " " + y2,
+      lx: ((x1 + 2 * cx + x2) / 4 + nx * 12).toFixed(1),
+      ly: ((y1 + 2 * cy + y2) / 4 + ny * 12).toFixed(1)
+    };
+  }
+
+  function mapLink(edge) {
+    var a = findLocation(edge.a);
+    var b = findLocation(edge.b);
+    var geometry = mapLinkGeometry(edge);
+    if (!a || !b || !geometry) return "";
+    var label = edge.shared.join(", ");
+    return '<g class="map-link" data-link-a="' + esc(a.id) + '" data-link-b="' + esc(b.id) + '">' +
+      '<title>' + esc(a.name + " / " + b.name + ": " + label) + '</title>' +
+      '<path class="map-link-line" d="' + geometry.d + '"></path>' +
+      '<path class="map-link-flow" d="' + geometry.d + '"></path>' +
+      '<text class="map-link-label" x="' + geometry.lx + '" y="' + geometry.ly + '">' + esc(label) + '</text>' +
       '</g>';
   }
 
-  function mapPanel(item) {
+  function mapMarker(item, index) {
+    var point = item.map || { x: 0, y: 0 };
+    var label = mapLabel(item);
+    var group = item.group || "tier";
+    var labelWidth = Math.max(46, item.name.length * 8.6 + 16);
+    var hitX = label.anchor === "middle" ? label.x - labelWidth / 2 : label.anchor === "end" ? label.x - labelWidth : label.x;
+    var minX = Math.min(point.x - 22, hitX);
+    var maxX = Math.max(point.x + 22, hitX + labelWidth);
+    var minY = Math.min(point.y - 22, label.y - 18);
+    var maxY = Math.max(point.y + 22, label.y + 12);
+    return '<g class="map-node map-node--' + esc(group) + '" data-map-id="' + esc(item.id) + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(item.name + ", " + item.tier) + '">' +
+      '<title>' + esc(item.name + ": " + item.summary) + '</title>' +
+      '<rect class="map-node-hit" x="' + minX.toFixed(1) + '" y="' + minY.toFixed(1) + '" width="' + (maxX - minX).toFixed(1) + '" height="' + (maxY - minY).toFixed(1) + '"></rect>' +
+      '<circle class="map-node-halo" cx="' + point.x + '" cy="' + point.y + '" r="26"></circle>' +
+      '<circle class="map-node-ring" cx="' + point.x + '" cy="' + point.y + '" r="14"></circle>' +
+      '<text class="map-node-mark" x="' + point.x + '" y="' + (point.y + 3.5) + '">' + pad(index + 1) + '</text>' +
+      '<text class="map-node-label" x="' + label.x + '" y="' + label.y + '" text-anchor="' + label.anchor + '">' + esc(item.name) + '</text>' +
+      '</g>';
+  }
+
+  function mapPanel(item, links) {
     var groupLabel = item.group === "tier" ? "ярус" : item.group === "bottom" ? "дно" : "слой";
-    var eyebrow = norm(item.tier) === norm(groupLabel) ? item.tier : item.tier + " / " + groupLabel;
-    return '<p class="eyebrow">' + esc(eyebrow) + '</p>' +
-      '<h2>' + esc(item.name) + '</h2>' +
-      '<p>' + esc(item.summary) + '</p>' +
-      '<table class="id-table"><tr><th>Контроль</th><td>' + esc(item.control) + '</td></tr><tr><th>Доступ</th><td>' + esc(item.access) + '</td></tr><tr><th>Статус</th><td>' + esc(item.status) + '</td></tr></table>' +
-      '<p class="meta mt-16">' + esc(item.hazards) + '</p>' +
-      '<div class="mt-24"><a class="link-arrow" href="' + U.dossierUrl(item.id) + '">Открыть досье</a></div>';
+    var eyebrow = "Локация / " + groupLabel;
+    var statusKey = /^(открыт|везде)/.test(norm(item.status)) ? "live" : /^скрыт/.test(norm(item.status)) ? "hidden" : "closed";
+    var linked = [];
+    links.forEach(function (edge) {
+      if (edge.a !== item.id && edge.b !== item.id) return;
+      var otherId = edge.a === item.id ? edge.b : edge.a;
+      var other = findLocation(otherId);
+      if (other) linked.push({ item: other, shared: edge.shared });
+    });
+    var linkedHTML = linked.map(function (entry) {
+      return '<button type="button" class="map-link-row" data-map-jump="' + esc(entry.item.id) + '">' +
+        '<span class="map-link-dot map-link-dot--' + esc(entry.item.group) + '"></span>' +
+        '<span class="map-link-name">' + esc(entry.item.name) + '</span>' +
+        '<span class="map-link-shared">' + esc(entry.shared.join(", ")) + '</span>' +
+        '</button>';
+    }).join("");
+    var relatedHTML = (item.related || []).map(function (id) {
+      var found = findEntity(id);
+      if (!found) return "";
+      return '<a class="map-related-chip" href="' + U.dossierUrl(id) + '">' +
+        '<span class="map-related-name">' + esc(found.item.name) + '</span>' +
+        '<span class="map-related-kind">' + esc(entityKindLabel(found.kind).toLowerCase()) + '</span>' +
+        '</a>';
+    }).filter(Boolean).join("");
+    var cover = item.img ? '<span class="map-panel-cover">' + U.img(item.img, { alt: item.name, focus: item.focus, loading: "eager", sizes: "(max-width: 980px) 100vw, 320px" }) +
+      '<span class="map-panel-cover-tag">' + esc(item.tier) + '</span></span>' : "";
+    return cover +
+      '<p class="eyebrow map-panel-eyebrow map-panel-eyebrow--' + esc(item.group) + '">' + esc(eyebrow) + '</p>' +
+      '<div class="map-panel-head"><h2>' + esc(item.name) + '</h2><span class="map-panel-status map-panel-status--' + statusKey + '">' + esc(item.status) + '</span></div>' +
+      '<p class="map-panel-summary">' + esc(item.summary) + '</p>' +
+      '<dl class="map-facts">' +
+        '<div><dt>Контроль</dt><dd>' + esc(item.control) + '</dd></div>' +
+        '<div><dt>Доступ</dt><dd>' + esc(item.access) + '</dd></div>' +
+        '<div><dt>Впервые</dt><dd><a class="link-quiet" href="' + U.chapterUrl(item.firstChapter) + '">Глава ' + item.firstChapter + '</a></dd></div>' +
+      '</dl>' +
+      '<p class="map-hazard"><span>Угроза</span>' + esc(item.hazards) + '</p>' +
+      '<div class="map-panel-links"><p class="meta">Связи на карте</p>' +
+        (linkedHTML ? '<div class="map-link-list">' + linkedHTML + '</div>' : '<p class="meta map-link-empty">Общих досье с другими точками нет.</p>') +
+      '</div>' +
+      (relatedHTML ? '<div class="map-panel-related"><p class="meta">Досье рядом</p><div class="map-related-list">' + relatedHTML + '</div></div>' : '') +
+      '<div class="map-panel-actions"><a class="link-arrow" href="' + U.dossierUrl(item.id) + '">Открыть досье</a></div>';
   }
 
   function renderMap() {
     var items = SITE.locations.slice();
-    var markers = items.map(mapMarker).join("");
+    var links = mapLinks(items);
+    var groups = { all: items.length, tier: 0, bottom: 0, layer: 0 };
+    items.forEach(function (item) { groups[item.group] = (groups[item.group] || 0) + 1; });
+    var markers = items.map(function (item, i) { return mapMarker(item, i); }).join("");
+    var linkMarkup = links.map(mapLink).join("");
     var list = items.map(function (item, i) {
-      return '<button type="button" class="map-list-item" data-map-id="' + esc(item.id) + '">' +
+      return '<button type="button" class="map-list-item map-list-item--' + esc(item.group) + '" data-map-id="' + esc(item.id) + '" aria-pressed="false">' +
         '<span class="num">' + pad(i + 1) + '</span>' +
         '<span class="map-list-name">' + esc(item.name) + '</span>' +
         '<span class="meta">' + esc(item.tier) + '</span>' +
         '</button>';
     }).join("");
     var svg = [
-      '<svg viewBox="0 0 1200 680" role="img" aria-label="Схематический разрез Кассия: Полотно, верхний ярус, мокрый квартал, дамба, порт, дно и соляные поля">',
+      '<svg viewBox="0 0 1200 690" role="group" aria-label="Схематический разрез Кассия: Полотно, верхний ярус, мокрый квартал, дамба, порт, дно и соляные поля">',
       '<defs>',
-      '<linearGradient id="map-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07131f"/><stop offset=".6" stop-color="#040810"/><stop offset="1" stop-color="#130716"/></linearGradient>',
-      '<linearGradient id="map-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081b2a"/><stop offset="1" stop-color="#02040a"/></linearGradient>',
-      '<pattern id="map-windows" width="18" height="20" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="4" height="3" fill="rgba(79,232,255,.38)"/><rect x="11" y="13" width="3" height="2" fill="rgba(255,61,154,.42)"/></pattern>',
-      '<pattern id="map-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0" stroke="rgba(210,160,92,.12)" stroke-width="1"/></pattern>',
+      '<linearGradient id="map-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07101f"/><stop offset=".55" stop-color="#040810"/><stop offset="1" stop-color="#02040a"/></linearGradient>',
+      '<linearGradient id="map-layer2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(61,123,255,.18)"/><stop offset=".55" stop-color="rgba(95,251,241,.04)"/><stop offset="1" stop-color="rgba(255,46,136,.12)"/></linearGradient>',
+      '<linearGradient id="map-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2334"/><stop offset=".45" stop-color="#061522"/><stop offset="1" stop-color="#02050c"/></linearGradient>',
+      '<linearGradient id="map-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a2b"/><stop offset="1" stop-color="#050c17"/></linearGradient>',
+      '<pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(95,251,241,.055)" stroke-width="1"/></pattern>',
+      '<pattern id="map-windows" width="16" height="18" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="4" height="3" fill="rgba(95,251,241,.42)"/><rect x="10" y="11" width="3" height="2" fill="rgba(255,46,136,.42)"/></pattern>',
+      '<pattern id="map-hatch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="rgba(198,255,74,.10)" stroke-width="1"/></pattern>',
+      '<pattern id="map-salt" width="24" height="19" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="18" height="13" fill="rgba(233,246,251,.05)" stroke="rgba(233,246,251,.22)"/></pattern>',
       '</defs>',
-      '<rect width="1200" height="680" fill="url(#map-sky)"/>',
-      '<rect y="430" width="1200" height="250" fill="url(#map-sea)"/>',
-      '<path d="M0 430 H1200" stroke="rgba(79,232,255,.35)"/>',
-      '<path d="M0 116 H1200" stroke="rgba(210,160,92,.24)" stroke-dasharray="6 7"/>',
-      '<text x="24" y="36" class="map-band-label map-band-label--amber">ПОЛОТНО / СЛОЙ 2</text>',
-      '<path d="M70 68 H300 M70 68 V106 M300 68 V106 M70 86 H300" fill="none" stroke="rgba(79,232,255,.16)"/>',
-      '<text x="24" y="150" class="map-band-label">ВЕРХНИЙ ЯРУС</text>',
-      '<rect x="220" y="132" width="70" height="120" fill="#08131f" stroke="rgba(79,232,255,.24)"/><rect x="300" y="104" width="54" height="148" fill="#08131f" stroke="rgba(79,232,255,.24)"/><rect x="366" y="158" width="86" height="94" fill="#08131f" stroke="rgba(79,232,255,.24)"/><rect x="470" y="184" width="64" height="68" fill="#08131f" stroke="rgba(79,232,255,.2)"/>',
-      '<g fill="url(#map-windows)" opacity=".9"><rect x="220" y="132" width="70" height="120"/><rect x="300" y="104" width="54" height="148"/><rect x="366" y="158" width="86" height="94"/><rect x="470" y="184" width="64" height="68"/></g>',
+      '<rect width="1200" height="690" fill="url(#map-sky)"/>',
+      '<rect width="1200" height="690" fill="url(#map-grid)"/>',
+      '<rect width="1200" height="122" fill="url(#map-layer2)"/>',
+      '<rect y="122" width="1200" height="148" fill="rgba(95,251,241,.025)"/>',
+      '<rect y="270" width="1200" height="160" fill="rgba(255,46,136,.018)"/>',
+      '<rect y="430" width="1200" height="112" fill="url(#map-water)"/>',
+      '<path d="M0 122H1200" stroke="rgba(95,251,241,.3)" stroke-dasharray="4 8"/>',
+      '<path d="M0 270H1200" stroke="rgba(95,251,241,.12)"/>',
+      '<path d="M0 430H1200" stroke="rgba(95,251,241,.5)"/>',
+      '<path d="M0 438H1200" stroke="rgba(95,251,241,.12)"/>',
+      '<g class="map-decor" aria-hidden="true">',
+      '<text x="24" y="34" class="map-band-label map-band-label--layer">СЛОЙ 2 / ПОЛОТНО</text>',
+      '<text x="24" y="148" class="map-band-label">ВЕРХНИЙ ЯРУС</text>',
       '<text x="24" y="286" class="map-band-label">МОКРЫЙ КВАРТАЛ</text>',
-      '<rect x="440" y="282" width="60" height="110" fill="#08131f" stroke="rgba(79,232,255,.2)"/><rect x="516" y="304" width="74" height="88" fill="#08131f" stroke="rgba(79,232,255,.2)"/><rect x="606" y="270" width="46" height="122" fill="#08131f" stroke="rgba(79,232,255,.18)"/><rect x="668" y="292" width="58" height="100" fill="#08131f" stroke="rgba(79,232,255,.18)"/><rect x="742" y="310" width="46" height="82" fill="#08131f" stroke="rgba(79,232,255,.18)"/><rect x="804" y="296" width="54" height="96" fill="#08131f" stroke="rgba(79,232,255,.18)"/>',
-      '<g fill="url(#map-windows)" opacity=".85"><rect x="440" y="282" width="60" height="110"/><rect x="516" y="304" width="74" height="88"/><rect x="606" y="270" width="46" height="122"/><rect x="668" y="292" width="58" height="100"/><rect x="742" y="310" width="46" height="82"/><rect x="804" y="296" width="54" height="96"/></g>',
-      '<path d="M150 430 L164 260 L206 260 L220 430" fill="#07131f" stroke="rgba(255,61,154,.62)"/>',
-      '<path d="M156 430 L168 266 L202 266 L214 430" fill="none" stroke="rgba(79,232,255,.25)"/>',
-      '<path d="M164 260 L185 236 L206 260" fill="none" stroke="rgba(255,61,154,.62)"/>',
-      '<text x="24" y="470" class="map-band-label">СТЕКЛЯННАЯ ДАМБА</text>',
-      '<path d="M840 430 V350 H900 M860 350 V392 M900 350 V392 M840 382 H900" fill="none" stroke="rgba(79,232,255,.26)"/>',
-      '<rect x="900" y="370" width="42" height="60" fill="#08131f" stroke="rgba(79,232,255,.2)"/>',
-      '<text x="980" y="470" class="map-band-label">ПОРТ КАССИЯ</text>',
-      '<rect x="360" y="520" width="780" height="132" fill="rgba(2,4,10,.66)" stroke="rgba(79,232,255,.16)"/>',
-      '<rect x="360" y="562" width="780" height="8" fill="rgba(255,61,154,.08)"/>',
-      '<path d="M380 604 H1120 M380 632 H1120" stroke="rgba(79,232,255,.1)"/>',
-      '<text x="24" y="590" class="map-band-label">ДНО / ТОННЕЛИ</text>',
-      '<text x="980" y="660" class="map-band-label map-band-label--amber">СОЛЯНЫЕ ПОЛЯ</text>',
-      '<g fill="rgba(237,231,218,.1)" stroke="rgba(237,231,218,.22)"><rect x="980" y="570" width="34" height="20"/><rect x="1022" y="570" width="34" height="20"/><rect x="1064" y="570" width="34" height="20"/><rect x="1106" y="570" width="34" height="20"/><rect x="1001" y="600" width="34" height="20"/><rect x="1043" y="600" width="34" height="20"/><rect x="1085" y="600" width="34" height="20"/></g>',
-      markers,
+      '<text x="24" y="452" class="map-band-label map-band-label--water">ДАМБА / ВОДА</text>',
+      '<text x="24" y="548" class="map-band-label map-band-label--bottom">ДНО / ТОННЕЛИ</text>',
+      '<text x="1176" y="34" text-anchor="end" class="map-band-label">КАССИЙ / СЕКТОР 04</text>',
+      '<text x="1176" y="50" text-anchor="end" class="map-band-sub">10 МЕТОК / 5 УРОВНЕЙ</text>',
+      '<path d="M14 44V14H44 M1186 14H1156V44 M14 646V676H44 M1186 676H1156V646" fill="none" stroke="rgba(95,251,241,.32)"/>',
+      '<path d="M360 44 420 76 470 36 520 80 578 42 636 78 700 44 M420 76 470 108 520 80 582 108 636 78 M470 36 520 80 578 42" fill="none" stroke="rgba(255,46,136,.28)" stroke-width="1"/>',
+      '<g fill="rgba(95,251,241,.55)"><circle cx="360" cy="44" r="1.8"/><circle cx="420" cy="76" r="1.8"/><circle cx="470" cy="36" r="1.8"/><circle cx="520" cy="80" r="2.2"/><circle cx="578" cy="42" r="1.8"/><circle cx="636" cy="78" r="1.8"/><circle cx="700" cy="44" r="1.8"/><circle cx="470" cy="108" r="1.5"/><circle cx="582" cy="108" r="1.5"/></g>',
+      '<ellipse cx="520" cy="80" rx="236" ry="48" fill="none" stroke="rgba(255,46,136,.16)" stroke-dasharray="2 7"/>',
+      '<ellipse cx="520" cy="80" rx="168" ry="34" fill="none" stroke="rgba(95,251,241,.12)" stroke-dasharray="2 7"/>',
+      '<rect x="214" y="32" width="52" height="86" fill="url(#map-stone)" stroke="rgba(95,251,241,.28)"/>',
+      '<path d="M222 46H258 M222 58H258 M222 70H258 M222 82H258 M222 94H258 M222 106H258" stroke="rgba(95,251,241,.16)"/>',
+      '<rect x="235" y="24" width="10" height="8" fill="rgba(255,46,136,.5)"/>',
+      '<g fill="url(#map-stone)" stroke="rgba(95,251,241,.24)">',
+      '<rect x="176" y="196" width="32" height="54" stroke="rgba(95,251,241,.14)"/>',
+      '<rect x="216" y="146" width="48" height="104"/>',
+      '<rect x="272" y="120" width="46" height="130"/>',
+      '<rect x="326" y="162" width="62" height="88"/>',
+      '<rect x="396" y="188" width="44" height="62"/>',
+      '<rect x="448" y="152" width="40" height="98"/>',
+      '<rect x="498" y="190" width="30" height="60" stroke="rgba(95,251,241,.16)"/>',
+      '</g>',
+      '<path d="M295 120V92 M295 102H311" stroke="rgba(255,46,136,.6)"/>',
+      '<g fill="url(#map-windows)" opacity=".9"><rect x="216" y="146" width="48" height="104"/><rect x="272" y="120" width="46" height="130"/><rect x="326" y="162" width="62" height="88"/><rect x="396" y="188" width="44" height="62"/><rect x="448" y="152" width="40" height="98"/></g>',
+      '<g fill="url(#map-stone)" stroke="rgba(95,251,241,.2)">',
+      '<rect x="404" y="320" width="44" height="110"/>',
+      '<rect x="456" y="292" width="52" height="138"/>',
+      '<rect x="516" y="318" width="34" height="112"/>',
+      '<rect x="558" y="298" width="52" height="132"/>',
+      '<rect x="618" y="312" width="46" height="118"/>',
+      '<rect x="672" y="282" width="52" height="148"/>',
+      '<rect x="732" y="292" width="54" height="138"/>',
+      '<rect x="794" y="314" width="48" height="116"/>',
+      '<rect x="850" y="326" width="40" height="104"/>',
+      '</g>',
+      '<g fill="url(#map-windows)" opacity=".78"><rect x="404" y="320" width="44" height="110"/><rect x="456" y="292" width="52" height="138"/><rect x="516" y="318" width="34" height="112"/><rect x="558" y="298" width="52" height="132"/><rect x="618" y="312" width="46" height="118"/><rect x="672" y="282" width="52" height="148"/><rect x="732" y="292" width="54" height="138"/><rect x="794" y="314" width="48" height="116"/><rect x="850" y="326" width="40" height="104"/></g>',
+      '<path d="M568 310V346 M584 310V332 M744 330H768 M756 318V350 M822 322V352" stroke="rgba(255,46,136,.5)"/>',
+      '<g stroke="rgba(95,251,241,.14)"><path d="M430 280l-10 22M470 268l-10 22M520 282l-10 22M620 274l-10 22M690 276l-10 22M812 288l-10 22M868 300l-10 22"/></g>',
+      '<path d="M126 478 158 244 204 244 238 478Z" fill="url(#map-stone)" stroke="rgba(255,46,136,.65)" stroke-width="1.4"/>',
+      '<path d="M136 466 164 258 198 258 228 466" fill="none" stroke="rgba(95,251,241,.28)"/>',
+      '<path d="M158 244 181 216 204 244" fill="none" stroke="rgba(255,46,136,.65)" stroke-width="1.4"/>',
+      '<path d="M150 330H214 M146 370H220 M142 410H226" stroke="rgba(95,251,241,.24)"/>',
+      '<path d="M226 470V336" stroke="rgba(95,251,241,.4)" stroke-dasharray="3 6"/>',
+      '<path d="M232 478H268" stroke="rgba(95,251,241,.34)"/>',
+      '<rect x="790" y="456" width="250" height="20" fill="url(#map-stone)" stroke="rgba(95,251,241,.34)"/>',
+      '<path d="M838 456V354H906 M906 354V384 M862 374H906 M838 388H876" fill="none" stroke="rgba(95,251,241,.34)"/>',
+      '<path d="M838 354 838 336 906 354" fill="none" stroke="rgba(255,46,136,.5)"/>',
+      '<path d="M966 456V372H1018 M1018 372V398 M980 388H1018" fill="none" stroke="rgba(95,251,241,.3)"/>',
+      '<path d="M966 372 966 356 1018 372" fill="none" stroke="rgba(255,46,136,.42)"/>',
+      '<g stroke="rgba(95,251,241,.22)"><rect x="886" y="432" width="34" height="24" fill="rgba(255,46,136,.12)"/><rect x="922" y="442" width="34" height="14" fill="rgba(61,123,255,.18)"/><rect x="958" y="428" width="34" height="28" fill="rgba(198,255,74,.10)"/></g>',
+      '<path d="M60 496h42 M130 510h58 M620 512h40 M740 500h54 M820 514h60 M1000 502h46 M1090 516h54" stroke="rgba(95,251,241,.16)"/>',
+      '<rect x="320" y="526" width="840" height="128" fill="rgba(2,5,11,.72)" stroke="rgba(95,251,241,.2)"/>',
+      '<rect x="320" y="654" width="840" height="12" fill="url(#map-hatch)"/>',
+      '<path d="M352 612H622 M352 640H622" stroke="rgba(95,251,241,.22)"/>',
+      '<path d="M374 606v12 M408 606v12 M442 606v12 M476 606v12 M510 606v12 M544 606v12 M578 606v12 M612 606v12" stroke="rgba(95,251,241,.12)"/>',
+      '<path d="M486 638V606Q486 558 540 558Q594 558 594 606V638" fill="rgba(95,251,241,.04)" stroke="rgba(95,251,241,.28)"/>',
+      '<path d="M498 638V608Q498 570 540 570Q582 570 582 608V638" fill="none" stroke="rgba(255,46,136,.28)" stroke-dasharray="3 5"/>',
+      '<g fill="rgba(8,18,30,.9)" stroke="rgba(255,46,136,.35)"><path d="M748 634V584l12-8 10 8v-14h16v64Z"/><path d="M790 634V602l9-6v-18l12 7v49Z"/><path d="M818 634V576l14 8 12-9 10 12v47Z"/><path d="M858 634V610l8-5 8 5v24Z"/></g>',
+      '<path d="M738 642H884" stroke="rgba(255,46,136,.45)" stroke-dasharray="2 5"/>',
+      '<rect x="946" y="526" width="214" height="128" fill="none" stroke="rgba(233,246,251,.10)"/>',
+      '<rect x="954" y="552" width="184" height="94" fill="url(#map-salt)" stroke="rgba(233,246,251,.16)"/>',
+      '<path d="M954 600H1138 M1000 552V646 M1046 552V646 M1092 552V646" stroke="rgba(233,246,251,.16)"/>',
+      '</g>',
+      '<g class="map-links">' + linkMarkup + '</g>',
+      '<g class="map-nodes">' + markers + '</g>',
       '</svg>'
     ].join("");
 
-    main.innerHTML = pageHead("Мир / карта", "Разрез Кассия", "Десять локаций на пяти уровнях: от Полотна до соляных полей. Точки кликабельны.", ["10 локаций", "5 уровней", "слой 2"]) +
+    main.innerHTML = pageHead("Мир / карта", "Разрез Кассия", "Десять локаций на пяти уровнях: от Полотна до соляных полей. Нажмите на метку, чтобы открыть досье и увидеть общие связи.", [items.length + " локаций", "5 уровней", links.length + " " + U.plural(links.length, ["связь", "связи", "связей"])]) +
       '<section class="section--tight"><div class="wrap">' +
         '<div class="map-toolbar"><div class="map-filters" role="group" aria-label="Фильтр карты">' +
-          '<button type="button" class="map-filter" data-map-filter="all" aria-pressed="true">Все</button>' +
-          '<button type="button" class="map-filter" data-map-filter="tier" aria-pressed="false">Ярусы</button>' +
-          '<button type="button" class="map-filter" data-map-filter="bottom" aria-pressed="false">Дно</button>' +
-          '<button type="button" class="map-filter" data-map-filter="layer" aria-pressed="false">Слой</button>' +
-        '</div><p class="meta">Нажмите на точку или название.</p></div>' +
+          '<button type="button" class="map-filter" data-map-filter="all" aria-pressed="true">Все <span class="map-filter-count">' + groups.all + '</span></button>' +
+          '<button type="button" class="map-filter" data-map-filter="tier" aria-pressed="false">Ярусы <span class="map-filter-count">' + groups.tier + '</span></button>' +
+          '<button type="button" class="map-filter" data-map-filter="bottom" aria-pressed="false">Дно <span class="map-filter-count">' + groups.bottom + '</span></button>' +
+          '<button type="button" class="map-filter" data-map-filter="layer" aria-pressed="false">Слой <span class="map-filter-count">' + groups.layer + '</span></button>' +
+        '</div><p class="meta">Нажмите на метку: общие связи подсветятся.</p></div>' +
         '<p class="meta map-mobile-note">Схему можно листать по горизонтали.</p>' +
         '<div class="map-layout"><div class="map-canvas" tabindex="0" aria-label="Схема города, можно прокручивать по горизонтали">' + svg + '</div><aside class="map-panel" id="map-panel" aria-live="polite"></aside></div>' +
         '<div class="map-list" aria-label="Локации на карте">' + list + '</div>' +
@@ -2058,38 +2218,90 @@
       '</div></section>' + seamBlock(SITE.seams.map);
 
     var panel = document.getElementById("map-panel");
-    var nodes = Array.prototype.slice.call(main.querySelectorAll("[data-map-id]"));
+    var nodeElements = Array.prototype.slice.call(main.querySelectorAll(".map-node"));
+    var listElements = Array.prototype.slice.call(main.querySelectorAll(".map-list-item"));
+    var linkElements = Array.prototype.slice.call(main.querySelectorAll(".map-link"));
     var filterButtons = Array.prototype.slice.call(main.querySelectorAll("[data-map-filter]"));
     var currentId = "upper-tier";
+    var currentGroup = "all";
 
     function select(id) {
       var item = findLocation(id);
       if (!item || !panel) return;
       currentId = id;
-      panel.innerHTML = mapPanel(item);
-      nodes.forEach(function (node) {
-        node.setAttribute("aria-pressed", node.getAttribute("data-map-id") === id ? "true" : "false");
+      panel.innerHTML = mapPanel(item, links);
+      var neighbors = {};
+      links.forEach(function (edge) {
+        if (edge.a === id) neighbors[edge.b] = true;
+        if (edge.b === id) neighbors[edge.a] = true;
       });
+      nodeElements.forEach(function (node) {
+        var nodeId = node.getAttribute("data-map-id");
+        node.setAttribute("aria-pressed", nodeId === id ? "true" : "false");
+        node.classList.toggle("is-dim", nodeId !== id && !neighbors[nodeId]);
+        node.classList.toggle("is-neighbor", !!neighbors[nodeId] && nodeId !== id);
+      });
+      listElements.forEach(function (button) {
+        button.setAttribute("aria-pressed", button.getAttribute("data-map-id") === id ? "true" : "false");
+      });
+      linkElements.forEach(function (link) {
+        var active = link.getAttribute("data-link-a") === id || link.getAttribute("data-link-b") === id;
+        link.classList.toggle("is-active", active);
+        link.classList.toggle("is-dim", !active);
+      });
+      Array.prototype.forEach.call(panel.querySelectorAll("[data-map-jump]"), function (button) {
+        button.addEventListener("click", function () {
+          var targetId = button.getAttribute("data-map-jump");
+          var target = findLocation(targetId);
+          if (target && currentGroup !== "all" && target.group !== currentGroup) applyMapFilter("all");
+          select(targetId);
+        });
+      });
+      revealMapNode(id);
+    }
+
+    function revealMapNode(id) {
+      var canvas = main.querySelector(".map-canvas");
+      var svg = canvas && canvas.querySelector("svg");
+      var item = findLocation(id);
+      if (!canvas || !svg || !item || !item.map || canvas.scrollWidth <= canvas.clientWidth + 1) return;
+      var scale = svg.getBoundingClientRect().width / 1200;
+      var x = item.map.x * scale;
+      var pad = 40;
+      if (x >= canvas.scrollLeft + pad && x <= canvas.scrollLeft + canvas.clientWidth - pad) return;
+      var max = canvas.scrollWidth - canvas.clientWidth;
+      canvas.scrollLeft = Math.max(0, Math.min(max, x - canvas.clientWidth / 2));
     }
 
     function applyMapFilter(group) {
-      var visible = [];
+      currentGroup = group;
+      var visible = {};
       filterButtons.forEach(function (button) {
         button.setAttribute("aria-pressed", button.getAttribute("data-map-filter") === group ? "true" : "false");
       });
       items.forEach(function (item) {
         var show = group === "all" || item.group === group;
-        if (show) visible.push(item);
-        nodes.forEach(function (node) {
-          if (node.getAttribute("data-map-id") !== item.id) return;
-          node.classList.toggle("is-hidden", !show);
-          if (node.tagName === "BUTTON") node.hidden = !show;
+        visible[item.id] = show;
+        nodeElements.forEach(function (node) {
+          if (node.getAttribute("data-map-id") === item.id) node.classList.toggle("is-hidden", !show);
+        });
+        listElements.forEach(function (button) {
+          if (button.getAttribute("data-map-id") !== item.id) return;
+          button.hidden = !show;
+          button.classList.toggle("is-hidden", !show);
         });
       });
-      if (visible.length && !visible.some(function (item) { return item.id === currentId; })) select(visible[0].id);
+      linkElements.forEach(function (link) {
+        var show = !!visible[link.getAttribute("data-link-a")] && !!visible[link.getAttribute("data-link-b")];
+        link.classList.toggle("is-hidden", !show);
+      });
+      if (!visible[currentId]) {
+        var first = items.find(function (item) { return visible[item.id]; });
+        if (first) select(first.id);
+      }
     }
 
-    nodes.forEach(function (node) {
+    nodeElements.concat(listElements).forEach(function (node) {
       node.addEventListener("click", function () { select(node.getAttribute("data-map-id")); });
       node.addEventListener("keydown", function (event) {
         if (event.key === "Enter" || event.key === " ") {
@@ -2103,8 +2315,14 @@
     });
     select("upper-tier");
     var mapCanvas = main.querySelector(".map-canvas");
-    if (mapCanvas && mapCanvas.scrollWidth > mapCanvas.clientWidth) {
-      mapCanvas.scrollLeft = (mapCanvas.scrollWidth - mapCanvas.clientWidth) / 2;
+    var mapSvg = mapCanvas && mapCanvas.querySelector("svg");
+    if (mapCanvas && mapSvg && mapCanvas.scrollWidth > mapCanvas.clientWidth + 1) {
+      var start = findLocation(currentId);
+      if (start && start.map) {
+        var scale = mapSvg.getBoundingClientRect().width / 1200;
+        var maxScroll = mapCanvas.scrollWidth - mapCanvas.clientWidth;
+        mapCanvas.scrollLeft = Math.max(0, Math.min(maxScroll, start.map.x * scale - mapCanvas.clientWidth / 2));
+      }
     }
   }
 
