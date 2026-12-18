@@ -20,9 +20,9 @@ SESSIONS, BACKLOG, TECH-DEBT и AGENTS.
 
 ## Карта репо
 
-- 17 страниц: index, library, book, chapter (читалка), world, characters,
+- 22 страницы: index, library, book, chapter (читалка), world, characters,
   corporations, implants, weapons, locations, map, graph, dossier, gallery,
-  about, pitch (питч издателям), 404.
+  glossary, timeline, publishers, sounds, support, about, pitch, 404.
 - assets/: art 16M, audio 1.9M, js 1.1M, css 716K, fonts (IBM Plex, OFL.txt).
 - tools/: 18 QA-скриптов (check, qa, mobile, interactions, seo, crawl…).
   Чистка иероглифов и мусорных символов: `tools/clean-chars.mjs`,
@@ -92,3 +92,23 @@ package-lock.json, opencode.json) → Pages; при сбое Pages — один
 Дефектов не найдено; правки вёрстки не потребовались. Содержательная
 часть редизайна (переработка макета страницы за страницей) ждёт
 направления автора: тема неон+ноир закреплена и не меняется.
+
+## Состояние на 2026-12-18
+
+- Страниц 22: к прежним добавились glossary, timeline, publishers,
+  sounds, support. Карта и граф остаются отдельными страницами.
+- Модель доступа к главам: 1-5 целиком, 6-10 фрагментом, 11-34 фабулой
+  (`OPEN_FULL` / `OPEN_PREVIEW` в `assets/js/app.js`, решение автора
+  2026-12-07). Все 34 главы написаны, 71 733 слова.
+- Читательские функции: сохранение позиции чтения, «Продолжить чтение»,
+  поиск по синопсисам и описаниям с фильтрами и подсветкой.
+- Слой 2 доведён: швы у 39 пластин и 34 глав, прогрессия по частям
+  романа (часть 2, часть 3), пометки читалки.
+- Звук: AudioBuffer-кэш сэмплов, кроссфейды, предзагрузка слоя,
+  пресет «Ночной режим», отдельный звуковой гейт в CI.
+- Деплой: `build_type=workflow`, чистая копия `out/`, служебные пути
+  на проде 404. Последний коммит на момент записи: 712b434.
+- Гейты на входе: `scripts/check-links.mjs` и `scripts/check-slop.py`;
+  тяжёлый QA `tools/` запускается по запросу.
+- Что дальше: `BACKLOG.md` (редизайн стадия 2, вычитка глав, контакт
+  publishers, визитка глав отложена).
