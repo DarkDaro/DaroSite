@@ -23,6 +23,7 @@
     "interactions": "node tools/interactions.mjs",
     "sound": "node tools/sound-stress.mjs",
     "audit": "npm run content && npm run html && npm run assets && npm run crawl",
+    "verify": "node tools/check.mjs && node scripts/check-hygiene.mjs . && node scripts/check-links.mjs . --base /DaroSite/ && python scripts/check-slop.py . --ignore tools,docs,archive,anti-slop,exports",
     "test": "npm run check && npm run qa && npm run mobile && npm run interactions"
   },
   "devDependencies": {

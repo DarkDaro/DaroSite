@@ -13,9 +13,15 @@
 ## 1. Обязательный пайплайн перед коммитом
 
 ```bash
-node scripts/check-links.mjs --base /DaroSite/   # ссылки, якоря, картинки
-python3 scripts/check-slop.py . --ignore tools   # стоп-лист, плейсхолдеры, следы
+node tools/check.mjs                              # данные, главы, аудио, синтаксис
+node scripts/check-hygiene.mjs .                  # заглушки и личные пути
+node scripts/check-links.mjs . --base /DaroSite/  # ссылки, якоря, картинки
+python3 scripts/check-slop.py . --ignore tools    # стоп-лист, плейсхолдеры, следы
 ```
+
+Локально то же одной командой: `npm run verify` (в локальной копии
+`docs/`, `archive/`, `anti-slop/`, `exports/` лежат вне Git и исключены
+из скана слопа).
 
 - Для правок только `*.md` (метафайлы, правила) — пайплайн не нужен.
 - Всё подсветившееся чинится ДО коммита, а не «поправлю потом».
@@ -59,7 +65,8 @@ for p in / /about /gallery; do curl -s -o /dev/null -w "%{http_code} $p\n" http:
 `.github/workflows/deploy.yml` (добавляется чанком «инфра: CI»):
 
 1. чек-аут репозитория;
-2. гейты: `check-links.mjs` + `check-slop.py` — падение ломает деплой;
+2. гейты: `node --check` по JS, `tools/check.mjs`, `check-hygiene.mjs`,
+   `check-links.mjs`, `check-slop.py` — падение ломает деплой;
 3. сборка чистой копии сайта в `out/` (исключения служебных папок
    зашиты явно — это и защита от утечки `rules/`, `scripts/`,
    `package.json`, `package-lock.json` на прод; новая служебная

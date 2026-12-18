@@ -37,6 +37,7 @@ Playwright-проверки закрывают браузер и локальн�
 | `npm run clean` | Отчёт об иероглифах и мусорных символах; `--fix` и `--emoji` передаются после `--` |
 | `npm run quick` | Быстрый smoke-тест |
 | `npm run check` | Проверка данных и синтаксиса |
+| `npm run verify` | Все гейты одной командой: данные, гигиена, ссылки, слоп |
 | `npm run content` | Разбор контента, JSON и CSV по главам |
 | `npm run html` | Аудит HTML-оболочек через `cheerio` |
 | `npm run assets` | Аудит WebP через `sharp` |
