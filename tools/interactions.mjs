@@ -130,7 +130,7 @@ async function main() {
       effect: typeof window.SolSound?.effect === "function",
       speak: typeof window.SolSound?.speak === "function"
     }));
-    check("Кнопки печати и озвучки скрыты", !readerControls.print && !readerControls.voice, JSON.stringify(readerControls));
+    check("Печать скрыта, озвучка доступна", !readerControls.print && readerControls.voice, JSON.stringify(readerControls));
     check("Эффекты и озвучка доступны", readerControls.effect && readerControls.speak);
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
