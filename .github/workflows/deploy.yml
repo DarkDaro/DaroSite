@@ -28,6 +28,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Гейт — синтаксис JS
+        run: |
+          for f in $(git ls-files '*.js' '*.mjs'); do node --check "$f" || exit 1; done
+
+      - name: Гейт — данные, главы, ссылки, аудио
+        run: node tools/check.mjs
+
+      - name: Гейт — заглушки и личные пути
+        run: node scripts/check-hygiene.mjs .
+
       - name: Гейт — внутренние ссылки, якоря, картинки
         run: node scripts/check-links.mjs . --base /DaroSite/
 
