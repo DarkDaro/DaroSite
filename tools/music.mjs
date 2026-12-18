@@ -362,9 +362,7 @@ function renderTrack(config) {
 function findFfmpeg() {
   const candidates = [
     process.env.FFMPEG,
-    "ffmpeg",
-    "C:\\Users\\Dario\\SVDL_Codecs\\ffmpeg.exe",
-    "C:\\VibeGallery\\release\\win-unpacked\\resources\\bin\\win32\\ffmpeg.exe"
+    "ffmpeg"
   ].filter(Boolean);
   for (const candidate of candidates) {
     const result = spawnSync(candidate, ["-version"], { stdio: "ignore" });
