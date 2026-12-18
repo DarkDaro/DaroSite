@@ -6,8 +6,8 @@
   var SITE = window.SITE;
   var doc = document;
 
-  function uiSound(name) {
-    if (window.SolSound && window.SolSound.effect) window.SolSound.effect(name);
+  function uiSound(name, options) {
+    if (window.SolSound && window.SolSound.effect) window.SolSound.effect(name, options);
   }
 
   function esc(value) {
@@ -382,6 +382,7 @@
         hint.textContent = "Введите хотя бы два символа.";
         return;
       }
+      uiSound("key", { gainScale: 0.4 });
       var found = fuse.search(query).map(function (entry) { return entry.item; });
       render(found);
     }
@@ -391,10 +392,12 @@
         event.preventDefault();
         selected = Math.min(selected + 1, current.length - 1);
         mark();
+        uiSound("key", { gainScale: 0.3 });
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
         selected = Math.max(selected - 1, 0);
         mark();
+        uiSound("key", { gainScale: 0.3 });
       } else if (event.key === "Enter") {
         if (current[selected]) {
           event.preventDefault();
