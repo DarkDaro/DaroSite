@@ -98,7 +98,7 @@ npm run clean
 | `about.html` | Автор и архив |
 | `dossier.html?id=...` | Карточка сущности |
 | `assets/css/main.css` | Стили и активная неоновая тема |
-| `assets/css/fonts.css` | Локальные шрифты |
+| `assets/css/fonts.css` | Локальные шрифты: подключение woff2 по `unicode-range`, Cormorant отключён комментарием |
 | `assets/js/data.js` | Источник данных сайта |
 | `assets/js/app.js` | Рендер страниц и статический текст |
 | `assets/js/chrome.js` | Шапка, подвал, обложки книг |
@@ -106,7 +106,7 @@ npm run clean
 | `assets/js/fuse.min.js` | Локальный поиск |
 | `assets/art/` | Локальные WebP-изображения |
 | `assets/audio/` | MP3-темы и паки: 42 файла |
-| `assets/fonts/` | Локальные файлы шрифтов |
+| `assets/fonts/` | Файлы woff2, `OFL.txt`; Cormorant лежит здесь для возврата |
 | `tools/` | Node-инструменты: сервер, проверки, QA, синтез музыки |
 | `package.json`, `package-lock.json` | Команды `npm run serve`, `npm run seo`, `npm run check`, `npm run qa`, `npm run music`, `npm run sound`, `npm test`; lockfile фиксирует playwright для звукового гейта |
 | `.github/workflows/` | deploy.yml (гейты + Pages, ретрай) и sound.yml (звуковой гейт) |

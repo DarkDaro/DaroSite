@@ -23,8 +23,8 @@ SESSIONS, BACKLOG, TECH-DEBT и AGENTS.
 - 22 страницы: index, library, book, chapter (читалка), world, characters,
   corporations, implants, weapons, locations, map, graph, dossier, gallery,
   glossary, timeline, publishers, sounds, support, about, pitch, 404.
-- assets/: art 17.4M, audio 8.4M (42 mp3), js 1.2M, css 727K,
-  fonts/ 13K (OFL.txt, гарнитуры встроены в fonts.css).
+- assets/: art 17.4M, audio 8.4M (42 mp3), js 1.2M, css 154K,
+  fonts/ 390K (woff2, OFL.txt; Cormorant отключён в fonts.css).
 - tools/: 21 QA-скрипт (check, qa, mobile, interactions, seo, crawl…).
   Чистка иероглифов и мусорных символов: `tools/clean-chars.mjs`,
   запуск `npm run clean` (отчёт), `npm run clean -- --fix` (чистка).
