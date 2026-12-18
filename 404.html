@@ -100,20 +100,38 @@
   /* Станция «Ноль» на 404: гул после первого жеста, если звук включён.
      Страница намеренно без внешних скриптов — только этот фрагмент. */
   (function () {
-    try { if (window.localStorage.getItem("sol-sound") !== "1") return; } catch (e) { return; }
+    var volume = 0;
+    try {
+      if (window.localStorage.getItem("sol-sound") !== "1") return;
+      if (window.localStorage.getItem("sol-fon") === "0") return;
+      var master = parseFloat(window.localStorage.getItem("sol-volume"));
+      if (!isFinite(master)) master = 0.7;
+      master = Math.max(0, Math.min(1, master));
+      var music = parseFloat(window.localStorage.getItem("sol-music-gain"));
+      if (!isFinite(music)) music = 1;
+      music = Math.max(0, Math.min(1.5, music));
+      volume = Math.min(1, 0.18 * master * music);
+    } catch (e) { return; }
+    if (volume <= 0) return;
     var started = false;
+    var a = null;
     function wake() {
       if (started) return;
       started = true;
-      var a = new Audio("assets/audio/packs/station.mp3");
+      a = new Audio("assets/audio/packs/station.mp3");
       a.loop = true;
-      a.volume = 0.12;
+      a.volume = volume;
       a.play().catch(function () { /* жест уже ушёл — тишина вежливее навязчивости */ });
       document.removeEventListener("pointerdown", wake, true);
       document.removeEventListener("keydown", wake, true);
     }
     document.addEventListener("pointerdown", wake, true);
     document.addEventListener("keydown", wake, true);
+    document.addEventListener("visibilitychange", function () {
+      if (!a) return;
+      if (document.hidden) a.pause();
+      else a.play().catch(function () { /* вернётся после следующего жеста */ });
+    });
   })();
 </script>
 </body>
