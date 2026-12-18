@@ -23,8 +23,9 @@ SESSIONS, BACKLOG, TECH-DEBT и AGENTS.
 - 22 страницы: index, library, book, chapter (читалка), world, characters,
   corporations, implants, weapons, locations, map, graph, dossier, gallery,
   glossary, timeline, publishers, sounds, support, about, pitch, 404.
-- assets/: art 16M, audio 1.9M, js 1.1M, css 716K, fonts (IBM Plex, OFL.txt).
-- tools/: 18 QA-скриптов (check, qa, mobile, interactions, seo, crawl…).
+- assets/: art 17.4M, audio 8.4M (42 mp3), js 1.2M, css 727K,
+  fonts/ 13K (OFL.txt, гарнитуры встроены в fonts.css).
+- tools/: 21 QA-скрипт (check, qa, mobile, interactions, seo, crawl…).
   Чистка иероглифов и мусорных символов: `tools/clean-chars.mjs`,
   запуск `npm run clean` (отчёт), `npm run clean -- --fix` (чистка).
 - robots.txt, sitemap.xml, .nojekyll есть. Гейты `scripts/` и CI-воркфлоу
@@ -43,8 +44,10 @@ package-lock.json, opencode.json) → Pages; при сбое Pages — один
 запуск только при правках звука) — см. rules/ci-gates.md, § 4. Режим Pages — `build_type=workflow`: инцидент
 2026-11-22 снят (легаси-билд ветки перекрывал артефакт, сырой репозиторий
 уходил на прод); рецепт и вывод — SESSIONS.md и rules/ci-gates.md, § 5.
-Если пуш или API отдают 401 — токен в `.gt` отозван, запросить новый у
-автора и обновить `.gt`.
+Пуш идёт через системный Git Credential Manager; `.gt` в рабочей копии
+не создаётся и не удаляется. Если пуш или API отдают 401 — проверить
+учётные данные GitHub в Credential Manager или запросить новый пат у
+автора.
 
 ## Правила
 
@@ -60,7 +63,7 @@ package-lock.json, opencode.json) → Pages; при сбое Pages — один
   голос документации — уставший автор, без длинных тире (решение
   автора, 2026-11-22).
 
-## Состояние на 2026-11-22
+## Состояние на 2026-11-22 (исторический срез)
 
 - Контент полон: 34 главы, 71 733 слова (детали — README.md).
 - Гейты на входе: слоп — 0 находок на 22 файлах; ссылки — чисто после
@@ -107,7 +110,7 @@ package-lock.json, opencode.json) → Pages; при сбое Pages — один
 - Звук: AudioBuffer-кэш сэмплов, кроссфейды, предзагрузка слоя,
   пресет «Ночной режим», отдельный звуковой гейт в CI.
 - Деплой: `build_type=workflow`, чистая копия `out/`, служебные пути
-  на проде 404. Последний коммит на момент записи: 712b434.
+  на проде 404. Последний коммит: см. `git log -1`.
 - Гейты на входе: `scripts/check-links.mjs` и `scripts/check-slop.py`;
   тяжёлый QA `tools/` запускается по запросу.
 - Что дальше: `BACKLOG.md` (редизайн стадия 2, вычитка глав, контакт

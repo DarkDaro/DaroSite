@@ -105,7 +105,7 @@ npm run clean
 | `assets/js/audio.js` | Музыка, эффекты, озвучка и кнопка звука |
 | `assets/js/fuse.min.js` | Локальный поиск |
 | `assets/art/` | Локальные WebP-изображения |
-| `assets/audio/` | Пять MP3-тем для разделов сайта |
+| `assets/audio/` | MP3-темы и паки: 42 файла |
 | `assets/fonts/` | Локальные файлы шрифтов |
 | `tools/` | Node-инструменты: сервер, проверки, QA, синтез музыки |
 | `package.json`, `package-lock.json` | Команды `npm run serve`, `npm run seo`, `npm run check`, `npm run qa`, `npm run music`, `npm run sound`, `npm test`; lockfile фиксирует playwright для звукового гейта |
