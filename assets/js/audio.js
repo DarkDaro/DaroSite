@@ -208,7 +208,8 @@
       if (stored === "0") return false;
       if (stored === "1") return true;
     } catch (error) { /* локальное хранилище может быть недоступно */ }
-    return true;
+    /* Звук включается только явным согласием: до клика аудио не грузится. */
+    return false;
   }
 
   function writeEnabled(value) {
@@ -451,7 +452,7 @@
     if (!button) return;
     button.setAttribute("aria-pressed", enabled ? "true" : "false");
     button.setAttribute("aria-label", enabled ? "Выключить звук" : "Включить звук");
-    button.title = enabled ? "Выключить музыку, эффекты и озвучку" : "Включить музыку, эффекты и озвучку";
+    button.title = enabled ? "Выключить музыку и эффекты" : "Включить музыку и эффекты";
     if (enabled) button.classList.remove("is-muted");
     else button.classList.add("is-muted");
   }
@@ -527,8 +528,9 @@
       doc.removeEventListener("keydown", wake, true);
       doc.removeEventListener("touchstart", wake, true);
       gestureArmed = false;
+      if (!enabled) return;
       prefetchSamples();
-      if (enabled) play();
+      play();
     }
     doc.addEventListener("pointerdown", wake, true);
     doc.addEventListener("keydown", wake, true);
@@ -536,6 +538,7 @@
   }
 
   function playAmbient() {
+    ensureSources();
     if (!ambient || ambientLayer === "none" || !ambEnabled || !fonEnabled) return;
     ambient.volume = layerLevel();
     var promise = ambient.play();
@@ -555,8 +558,22 @@
     } catch (error) { /* нет контекста — молча */ }
   }
 
+  /* Источники назначаются только после согласия: до включения звука
+     страница не делает ни одного аудио-запроса. */
+  function ensureSources() {
+    if (!audio) return;
+    if (currentTrack && tracks[currentTrack] && !audio.getAttribute("src")) {
+      audio.src = tracks[currentTrack];
+    }
+    if (ambient && ambientLayer !== "none" && tracks[ambientLayer] && !ambient.getAttribute("src")) {
+      ambientSrc = tracks[ambientLayer];
+      ambient.src = ambientSrc;
+    }
+  }
+
   function play() {
     if (!audio || !enabled || masterVolume <= 0 || !fonEnabled || !currentTrack || !tracks[currentTrack]) return;
+    ensureSources();
     var level = musicLevel();
     audio.volume = level * 0.75;
     var promise = audio.play();
@@ -586,7 +603,7 @@
     }
     if (ambientSrc !== tracks[next]) {
       ambientSrc = tracks[next];
-      ambient.src = ambientSrc;
+      if (enabled) ambient.src = ambientSrc;
     }
     if (enabled && ambEnabled && masterVolume > 0) playAmbient();
     else ambient.volume = 0;
@@ -596,7 +613,7 @@
   var preloadEl = null;
 
   function preloadTrack(name) {
-    if (!tracks[name]) return;
+    if (!enabled || !tracks[name]) return;
     if (!preloadEl) {
       preloadEl = doc.createElement("audio");
       preloadEl.preload = "auto";
@@ -624,8 +641,10 @@
       play();
     } else {
       killFading();
-      audio.src = tracks[name];
-      if (enabled) play();
+      if (enabled) {
+        audio.src = tracks[name];
+        play();
+      }
     }
   }
 
@@ -645,6 +664,8 @@
     writeEnabled(enabled);
     updateButton();
     if (enabled) {
+      ensureSources();
+      prefetchSamples();
       play();
     } else {
       stopSpeech(false);
@@ -1189,28 +1210,28 @@
     updateButton();
 
     audio = doc.createElement("audio");
-    audio.preload = "auto";
+    audio.preload = "none";
     audio.loop = true;
     audio.volume = 0;
     audio.setAttribute("aria-hidden", "true");
-    if (currentTrack && tracks[currentTrack]) audio.src = tracks[currentTrack];
+    if (enabled && currentTrack && tracks[currentTrack]) audio.src = tracks[currentTrack];
     doc.body.appendChild(audio);
 
     /* Двойник для кроссфейда: пустой, слушатели те же — активным
        становится через swapMusic, все вызовы идут по указателю audio. */
     audioTwin = doc.createElement("audio");
-    audioTwin.preload = "auto";
+    audioTwin.preload = "none";
     audioTwin.loop = true;
     audioTwin.volume = 0;
     audioTwin.setAttribute("aria-hidden", "true");
     doc.body.appendChild(audioTwin);
 
     ambient = doc.createElement("audio");
-    ambient.preload = "auto";
+    ambient.preload = "none";
     ambient.loop = true;
     ambient.volume = 0;
     ambient.setAttribute("aria-hidden", "true");
-    if (ambientLayer !== "none") {
+    if (enabled && ambientLayer !== "none") {
       ambientSrc = tracks[ambientLayer];
       ambient.src = ambientSrc;
     }
@@ -1299,7 +1320,6 @@
     restorePosition();
     syncVolumeControls();
     if (enabled) play();
-    else audio.pause();
   }
 
   window.SolSound = {

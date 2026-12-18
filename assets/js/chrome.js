@@ -89,7 +89,7 @@
             '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>' +
             '<span>Поиск</span><kbd>Ctrl K</kbd>' +
           "</button>" +
-          '<button class="sound-toggle" type="button" data-sound-toggle aria-pressed="true" aria-label="Звук вкл или выкл" title="Выключить фоновую музыку">' +
+          '<button class="sound-toggle" type="button" data-sound-toggle aria-pressed="false" aria-label="Звук вкл или выкл" title="Включить музыку и эффекты">' +
             '<svg class="sound-icon sound-icon--on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="M16 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 6a8.5 8.5 0 0 1 0 12"></path></svg>' +
             '<svg class="sound-icon sound-icon--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="m16 9 5 5"></path><path d="m21 9-5 5"></path></svg>' +
             '<span class="sound-label">Звук</span>' +

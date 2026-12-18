@@ -44,6 +44,10 @@ async function main() {
     browser = await chromium.launch({ headless: true, executablePath: findChromium() });
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
     const page = await context.newPage();
+    const audioRequests = [];
+    page.on("request", (request) => {
+      if (/\/assets\/audio\//.test(request.url())) audioRequests.push(request.url());
+    });
 
     await page.goto(base + "/index.html", { waitUntil: "load" });
     await page.waitForTimeout(400);
@@ -77,6 +81,16 @@ async function main() {
     await page.click("[data-close-search]");
     await page.waitForTimeout(100);
 
+    const beforeSound = await page.evaluate(() => {
+      const button = document.querySelector("[data-sound-toggle]");
+      const audio = document.querySelector("audio");
+      return {
+        pressed: button ? button.getAttribute("aria-pressed") : null,
+        src: audio ? audio.getAttribute("src") || "" : "нет"
+      };
+    });
+    check("До согласия звук выключен и аудио не грузится", beforeSound.pressed === "false" && beforeSound.src === "" && audioRequests.length === 0, JSON.stringify({ ...beforeSound, requests: audioRequests.length }));
+    await page.click("[data-sound-toggle]");
     await page.waitForFunction(() => {
       const audio = document.querySelector("audio");
       return !!audio && audio.readyState >= 1;

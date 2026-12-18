@@ -27,6 +27,7 @@ const errors = [];
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push("spam-sound: " + e));
   await page.goto(base + "/index.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => window.SolSound.setEnabled(true)); /* opt-in: начинаем с включённого звука */
   const btn = "[data-sound-toggle]";
   for (let i = 0; i < 10; i++) await page.click(btn, { delay: 20 });
   await page.waitForTimeout(600); // больше гонки pause-таймера 340мс
@@ -44,6 +45,7 @@ const errors = [];
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push("race: " + e));
   await page.goto(base + "/index.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => window.SolSound.setEnabled(true));
   const btn = "[data-sound-toggle]";
   await page.click(btn); // off
   await page.click(btn, { delay: 60 }); // on в пределах таймера
@@ -189,6 +191,7 @@ const errors = [];
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push("visibility: " + e));
   await page.goto(base + "/index.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => window.SolSound.setEnabled(true));
   await page.mouse.click(300, 300);
   await page.waitForTimeout(500);
   await page.evaluate(() => {
@@ -213,6 +216,7 @@ const errors = [];
     const page = await browser.newPage();
     page.on("pageerror", (e) => errors.push("repeat" + i + ": " + e));
     await page.goto(base + "/chapter.html?n=13", { waitUntil: "networkidle" });
+    await page.evaluate(() => window.SolSound.setEnabled(true));
     await page.mouse.click(300, 300);
     await page.waitForTimeout(700);
     runs.push(await playing(page));
