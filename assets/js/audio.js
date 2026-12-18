@@ -139,9 +139,22 @@
     return "home";
   }
 
+  function chapterPart() {
+    try {
+      var n = parseInt(new URLSearchParams(window.location.search).get("n"), 10);
+      var site = window.SITE;
+      if (!site || !site.chapters) return 1;
+      var chapter = site.chapters.find(function (item) { return item.n === n; });
+      return chapter ? Number(chapter.part) || 1 : 1;
+    } catch (error) {
+      return 1;
+    }
+  }
+
   function trackForPage(page) {
     if (page === "home") return "rain-heavy";
-    if (page === "library" || page === "book" || page === "chapter") return "paper";
+    if (page === "chapter") return chapterPart() === 2 ? "machines" : "rain-heavy";
+    if (page === "library" || page === "book") return "paper";
     if (page === "gallery") return "neon";
     if (page === "about") return "signal";
     if (page === "world" || page === "characters" || page === "locations" || page === "corporations" ||

@@ -94,7 +94,7 @@ async function main() {
       };
     });
     check("Кнопка звука есть в шапке", audioHome.hasButton);
-    check("На главной тема дождя", /rain\.mp3/.test(audioHome.src), audioHome.src);
+    check("На главной тема дождя", /rain-heavy\.mp3/.test(audioHome.src), audioHome.src);
     check("Музыка читается и зациклена", audioHome.duration > 40 && audioHome.loop && !audioHome.error, JSON.stringify(audioHome));
 
     await page.click("[data-sound-toggle]");
@@ -117,7 +117,7 @@ async function main() {
     await page.goto(base + "/chapter.html?n=1", { waitUntil: "load" });
     await page.waitForTimeout(300);
     const chapterAudio = await page.evaluate(() => document.querySelector("audio")?.src || "");
-    check("В читалке бумажная тема", /paper\.mp3/.test(chapterAudio), chapterAudio);
+    check("В читалке тема первой части", /rain-heavy\.mp3/.test(chapterAudio), chapterAudio);
     const fontBefore = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".reader-text")).fontSize));
     await page.click('[data-font="1"]');
     await page.waitForTimeout(200);
@@ -150,7 +150,7 @@ async function main() {
     await page.goto(base + "/world.html", { waitUntil: "load" });
     await page.waitForTimeout(300);
     const worldAudio = await page.evaluate(() => document.querySelector("audio")?.src || "");
-    check("В мире индустриальная тема", /industry\.mp3/.test(worldAudio), worldAudio);
+    check("В мире тема ночного города", /city-night\.mp3/.test(worldAudio), worldAudio);
     const worldList = await page.evaluate(() => {
       const list = document.querySelector(".cross-list");
       const link = list ? list.querySelector("a") : null;
