@@ -100,7 +100,7 @@
   /* Станция «Ноль» на 404: гул после первого жеста, если звук включён.
      Страница намеренно без внешних скриптов — только этот фрагмент. */
   (function () {
-    try { if (window.localStorage.getItem("sol-sound") === "0") return; } catch (e) { return; }
+    try { if (window.localStorage.getItem("sol-sound") !== "1") return; } catch (e) { return; }
     var started = false;
     function wake() {
       if (started) return;

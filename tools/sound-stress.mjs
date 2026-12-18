@@ -230,6 +230,9 @@ const errors = [];
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push("p404: " + e));
   await page.goto(base + "/404.html", { waitUntil: "networkidle" });
+  /* Opt-in: страница 404 гудит только при сохранённом согласии на звук. */
+  await page.evaluate(() => localStorage.setItem("sol-sound", "1"));
+  await page.reload({ waitUntil: "networkidle" });
   /* 404 — автономная страница со своим инлайн-гулом: нужен настоящий жест,
      синтетический pointerdown браузер правом на play() не наделяет. */
   await page.setViewportSize({ width: 1280, height: 900 });
