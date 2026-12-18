@@ -5189,7 +5189,7 @@ html[data-layer="2"] .layer-badge-dot { animation: layer-pulse 2.2s ease-in-out 
   color: var(--bone-dim);
   border: 1px solid var(--line);
   padding: 8px 12px;
-  min-height: 34px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   text-decoration: none;
