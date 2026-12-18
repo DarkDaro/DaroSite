@@ -114,7 +114,8 @@
   var PREFETCH = [
     "click", "page", "open", "close", "toggle", "select", "remove", "found",
     "error", "glitch", "boot", "chime", "hint", "key", "shutter", "shutterLong",
-    "whoosh", "windSwoosh", "buzz", "affirm", "confirm", "reject"
+    "whoosh", "whooshCine", "windSwoosh", "buzz", "bubble", "splash", "affirm",
+    "confirm", "reject"
   ];
   var TONE_SCALE = 6; /* синтез-фолбэк идёт в ту же шину, что и сэмплы */
 
@@ -363,6 +364,7 @@
       applyVolumes();
     }
     syncMixerControls();
+    notifySoundChange();
   }
 
   function setAmbGain(value) {
@@ -612,6 +614,14 @@
     writeSession(TIME_KEY, String(audio.currentTime || 0));
   }
 
+  /* Стенд и другие слушатели узнают о смене трека, слоя или тумблера фона
+     даже тогда, когда её сделали не кнопкой сцены. */
+  function notifySoundChange() {
+    try {
+      doc.dispatchEvent(new window.CustomEvent("sol:soundchange"));
+    } catch (error) { /* среда без CustomEvent — молча */ }
+  }
+
   function armGesture() {
     if (gestureArmed) return;
     gestureArmed = true;
@@ -728,21 +738,22 @@
     var next = name && tracks[name] ? name : "none";
     if (next === ambientLayer) return;
     ambientLayer = next;
-    if (!ambient) return;
-    if (next === "none") {
-      stopAmbient();
-      return;
+    if (ambient) {
+      if (next === "none") stopAmbient();
+      else if (ambientSrc !== tracks[next]) {
+        ambientSrc = tracks[next];
+        stopAmbientFade();
+        if (enabled) ambient.src = ambientSrc;
+      }
+      if (next !== "none") {
+        if (enabled && ambEnabled && fonEnabled && masterVolume > 0) playAmbient();
+        else {
+          stopAmbientFade();
+          ambient.volume = 0;
+        }
+      }
     }
-    if (ambientSrc !== tracks[next]) {
-      ambientSrc = tracks[next];
-      stopAmbientFade();
-      if (enabled) ambient.src = ambientSrc;
-    }
-    if (enabled && ambEnabled && fonEnabled && masterVolume > 0) playAmbient();
-    else {
-      stopAmbientFade();
-      ambient.volume = 0;
-    }
+    notifySoundChange();
   }
 
   /* Тихая предзагрузка: файл кладётся в кэш браузера без воспроизведения. */
@@ -768,6 +779,7 @@
     if (layer !== undefined) setLayer(layer);
     if (!tracks[name] || name === currentTrack) return;
     currentTrack = name;
+    notifySoundChange();
     if (!audio) return;
     var wasPlaying = enabled && fonEnabled && masterVolume > 0 && !audio.paused && audio.volume > 0.02;
     if (wasPlaying) {
@@ -796,6 +808,7 @@
     }
     killFading();
     setLayer("none");
+    notifySoundChange();
   }
 
   function setEnabled(value) {
@@ -1344,7 +1357,7 @@
       return;
     }
     if (target.closest("[data-lightbox]")) {
-      effect("shutter");
+      effect(target.closest("[data-lightbox]").classList.contains("cover-plate") ? "shutterLong" : "shutter");
       return;
     }
     if (target.closest(".scroll-top-btn")) {
@@ -1355,8 +1368,23 @@
       effect("glitch");
       return;
     }
+    /* У карты свои краски: дно звучит пузырём, служебный слой — глитчем. */
+    var mapFilter = target.closest("[data-map-filter]");
+    if (mapFilter) {
+      var mapGroup = mapFilter.getAttribute("data-map-filter");
+      effect(mapGroup === "bottom" ? "bubble" : mapGroup === "layer" ? "buzz" : "select");
+      return;
+    }
+    if (target.closest("[data-map-jump]")) {
+      effect("affirm");
+      return;
+    }
+    if (target.closest(".support-btn")) {
+      effect("splash");
+      return;
+    }
     /* Фильтры, вкладки, метки карты и графа — мягкий выбор вместо щелчка. */
-    if (target.closest("[data-map-filter], [data-graph-filter], [data-map-id], [data-graph-id], [data-map-jump]")) {
+    if (target.closest("[data-graph-filter], [data-map-id], [data-graph-id]")) {
       effect("select");
       return;
     }
