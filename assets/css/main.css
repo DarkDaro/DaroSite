@@ -4859,7 +4859,8 @@ html[data-layer="2"] .layer-badge-dot { animation: layer-pulse 2.2s ease-in-out 
   text-transform: uppercase;
   color: var(--fog);
 }
-.mixer-theme select {
+.mixer-theme select,
+.mixer-select {
   padding: 6px 8px;
   border: 1px solid var(--line);
   background: var(--ink-2);
@@ -4867,7 +4868,10 @@ html[data-layer="2"] .layer-badge-dot { animation: layer-pulse 2.2s ease-in-out 
   font-family: var(--mono);
   font-size: 13px;
 }
-.mixer-theme select:focus-visible { outline: 1px solid var(--amber-line); }
+.mixer-select { max-width: 100%; }
+.mixer-theme select:focus-visible,
+.mixer-select:focus-visible { outline: 1px solid var(--amber-line); }
+.mixer-voice { display: grid; gap: 8px; }
 
 @media (max-width: 640px) {
   .mixer-themes { grid-template-columns: 1fr; }

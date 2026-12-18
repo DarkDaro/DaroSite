@@ -13,6 +13,11 @@
   var FX_GAIN_KEY = "sol-fx-gain";
   var TRACK_KEY = "sol-sound-track";
   var TIME_KEY = "sol-sound-time";
+  var VOICE_MODE_KEY = "sol-voice-mode";
+  var VOICE_NAME_KEY = "sol-voice-name";
+  var VOICE_RATE_KEY = "sol-voice-rate";
+  var VOICE_DUCK = 0.3;
+  var VOICE_RATE_DEFAULT = 0.95;
   var MUSIC_BASE = 0.18;
   var LAYER_BASE = 0.1;
   var EFFECT_BASE = 0.09;
@@ -128,6 +133,9 @@
   var speaking = false;
   var speechToken = 0; /* поколение очереди озвучки: stopSpeech бьёт токен, хвост молчит */
   var voice = null;
+  var voiceMode = "solo"; /* solo — только голос, together — голос поверх темы */
+  var voicePref = ""; /* выбранный голос, пусто — авто */
+  var voiceRate = VOICE_RATE_DEFAULT;
   var masterVolume = DEFAULT_VOLUME;
   var ambEnabled = true;
   var ambGain = 1;
@@ -270,6 +278,42 @@
     try { window.localStorage.setItem(key, String(value)); } catch (error) { /* без хранилища */ }
   }
 
+  function readVoiceMode() {
+    try {
+      var stored = window.localStorage.getItem(VOICE_MODE_KEY);
+      if (stored === "together" || stored === "solo") return stored;
+    } catch (error) { /* без хранилища */ }
+    return "solo";
+  }
+
+  function writeVoiceMode(value) {
+    try { window.localStorage.setItem(VOICE_MODE_KEY, value); } catch (error) { /* без хранилища */ }
+  }
+
+  function readVoicePref() {
+    try {
+      var stored = window.localStorage.getItem(VOICE_NAME_KEY);
+      if (typeof stored === "string") return stored;
+    } catch (error) { /* без хранилища */ }
+    return "";
+  }
+
+  function writeVoicePref(value) {
+    try { window.localStorage.setItem(VOICE_NAME_KEY, value || ""); } catch (error) { /* без хранилища */ }
+  }
+
+  function readVoiceRate() {
+    try {
+      var stored = parseFloat(window.localStorage.getItem(VOICE_RATE_KEY));
+      if (isFinite(stored) && stored >= 0.7 && stored <= 1.3) return stored;
+    } catch (error) { /* без хранилища */ }
+    return VOICE_RATE_DEFAULT;
+  }
+
+  function writeVoiceRate(value) {
+    try { window.localStorage.setItem(VOICE_RATE_KEY, String(value)); } catch (error) { /* без хранилища */ }
+  }
+
   function musicLevel() { return MUSIC_BASE * musicBus * masterVolume; }
   function layerLevel() { return LAYER_BASE * ambGain * masterVolume; }
   function effectLevel() { return EFFECT_BASE * fxScale * masterVolume; }
@@ -351,6 +395,7 @@
         if (output) output.textContent = percent + "%";
       });
     });
+    syncVoiceControls();
   }
 
   function syncVolumeControls() {
@@ -831,14 +876,83 @@
     return !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   }
 
+  function voiceScore(item) {
+    var score = 0;
+    if (/^ru-RU/i.test(item.lang)) score += 4;
+    if (item.localService) score += 3;
+    if (/natural|neural/i.test(item.name)) score += 1;
+    return score;
+  }
+
+  function russianVoices() {
+    if (!hasSpeech()) return [];
+    var list = (window.speechSynthesis.getVoices() || []).filter(function (item) { return /^ru/i.test(item.lang); });
+    return list.sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
+  }
+
   function pickVoice() {
     if (!hasSpeech()) return null;
-    var voices = window.speechSynthesis.getVoices() || [];
+    var voices = russianVoices();
     if (!voices.length) return null;
-    var russian = voices.filter(function (item) { return /^ru/i.test(item.lang); });
-    if (!russian.length) return null;
-    var local = russian.filter(function (item) { return item.localService; });
-    return local[0] || russian[0];
+    if (voicePref) {
+      var chosen = voices.find(function (item) { return item.name === voicePref; });
+      if (chosen) return chosen;
+    }
+    return voices[0];
+  }
+
+  function setVoiceMode(value) {
+    voiceMode = value === "together" ? "together" : "solo";
+    writeVoiceMode(voiceMode);
+    syncVoiceControls();
+  }
+
+  function setVoicePref(value) {
+    voicePref = String(value || "");
+    writeVoicePref(voicePref);
+    voice = pickVoice();
+    syncVoiceControls();
+  }
+
+  function setVoiceRate(value) {
+    value = Number(value);
+    if (!isFinite(value)) return;
+    voiceRate = Math.max(0.7, Math.min(1.3, value));
+    writeVoiceRate(voiceRate);
+    syncVoiceControls();
+  }
+
+  function syncVoiceControls() {
+    doc.querySelectorAll("[data-voice-mode]").forEach(function (select) {
+      if (select.value !== voiceMode) select.value = voiceMode;
+    });
+    var list = russianVoices();
+    var signature = list.map(function (item) { return item.name; }).join("|");
+    doc.querySelectorAll("[data-voice-pick]").forEach(function (select) {
+      if (select.dataset.signature !== signature) {
+        select.dataset.signature = signature;
+        select.textContent = "";
+        var auto = doc.createElement("option");
+        auto.value = "";
+        auto.textContent = "Авто";
+        select.appendChild(auto);
+        list.forEach(function (item) {
+          var option = doc.createElement("option");
+          option.value = item.name;
+          option.textContent = item.name;
+          select.appendChild(option);
+        });
+      }
+      if (select.value !== voicePref) select.value = voicePref;
+    });
+    var ratePercent = Math.round(voiceRate * 100);
+    doc.querySelectorAll("[data-voice-rate]").forEach(function (input) {
+      var fill = Math.round(((ratePercent - 70) / 60) * 100);
+      input.style.setProperty("--volume", fill + "%");
+      if (input.value !== String(ratePercent)) input.value = String(ratePercent);
+      var output = input.parentElement.querySelector("output");
+      if (output) output.textContent = ratePercent + "%";
+    });
   }
 
   function cleanSpeech(text) {
@@ -905,7 +1019,9 @@
       effect("error");
       return;
     }
-    /* Озвучка самостоятельна: общий звук не включаем, музыка не стартует. */
+    /* Озвучка самостоятельна: общий звук не включаем. В режиме «только
+       голос» тема и слой молчат, в режиме «вместе с темой» фон играет
+       приглушённым. */
     var clean = cleanSpeech(text);
     if (!clean) return;
     stopSpeech(false);
@@ -924,15 +1040,24 @@
       if (index >= parts.length) { cleanup(); return; }
       var utterance = new window.SpeechSynthesisUtterance(parts[index++]);
       utterance.lang = "ru-RU";
-      utterance.rate = 0.92;
-      utterance.pitch = 0.92;
+      utterance.rate = voiceRate;
+      utterance.pitch = 1;
       utterance.volume = voiceLevel();
       if (voice) utterance.voice = voice;
       utterance.onstart = function () {
         if (!speaking) {
           speaking = true;
           markVoiceButtons(true, sourceButton);
-          setDuck(0.3);
+          if (voiceMode === "together") {
+            setDuck(VOICE_DUCK);
+            if (enabled && fonEnabled && masterVolume > 0 && currentTrack && tracks[currentTrack]) {
+              if (audio && audio.paused) play();
+              if (ambEnabled && ambientLayer !== "none" && ambient && ambient.paused) playAmbient();
+              applyVolumes();
+            }
+          } else {
+            setDuck(0);
+          }
           if (sourceButton) sourceButton.classList.add("is-speaking");
         }
       };
@@ -1058,6 +1183,9 @@
     ambGain = readAmbGain();
     musicBus = readBusGain(MUSIC_GAIN_KEY);
     fxScale = readBusGain(FX_GAIN_KEY);
+    voiceMode = readVoiceMode();
+    voicePref = readVoicePref();
+    voiceRate = readVoiceRate();
     updateButton();
 
     audio = doc.createElement("audio");
@@ -1114,10 +1242,21 @@
         setFxGain(Number(target.value) / 100);
       } else if (target.closest("[data-amb-gain]")) {
         setAmbGain(Number(target.value) / 100);
+      } else if (target.closest("[data-voice-rate]")) {
+        setVoiceRate(Number(target.value) / 100);
       }
     });
     doc.addEventListener("change", function (event) {
-      var input = event.target.closest ? event.target.closest("[data-volume]") : null;
+      var target = event.target;
+      if (target.closest && target.closest("[data-voice-mode]")) {
+        setVoiceMode(target.value);
+        return;
+      }
+      if (target.closest && target.closest("[data-voice-pick]")) {
+        setVoicePref(target.value);
+        return;
+      }
+      var input = target.closest ? target.closest("[data-volume]") : null;
       if (input) effect("click");
     });
 
@@ -1128,8 +1267,12 @@
 
     if (hasSpeech()) {
       voice = pickVoice();
-      window.speechSynthesis.onvoiceschanged = function () { voice = pickVoice(); };
+      window.speechSynthesis.onvoiceschanged = function () {
+        voice = pickVoice();
+        syncVoiceControls();
+      };
     }
+    syncVoiceControls();
 
     if (button) {
       button.addEventListener("click", function () {
@@ -1171,6 +1314,9 @@
     setAmbGain: setAmbGain,
     setMusicGain: setMusicGain,
     setFxGain: setFxGain,
+    setVoiceMode: setVoiceMode,
+    setVoicePref: setVoicePref,
+    setVoiceRate: setVoiceRate,
     syncMixer: syncMixerControls,
     effect: effect,
     speak: speak,
@@ -1198,7 +1344,10 @@
         effectVolume: effectLevel(),
         voiceVolume: voiceLevel(),
         speaking: speaking,
-        voice: voice ? voice.name : ""
+        voice: voice ? voice.name : "",
+        voiceMode: voiceMode,
+        voicePref: voicePref,
+        voiceRate: voiceRate
       };
     }
   };

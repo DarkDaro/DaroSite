@@ -162,6 +162,11 @@
         '<div class="volume-row"><label for="mix-fx">Эффекты</label><input id="mix-fx" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-fx-gain aria-label="Громкость эффектов"><output class="volume-value" for="mix-fx" data-fx-gain-value>100%</output></div>' +
         '<div class="volume-row"><label for="mix-amb">Дождь и город</label><input id="mix-amb" class="volume-slider" type="range" min="0" max="150" step="5" value="100" data-amb-gain aria-label="Громкость второго слоя"><output class="volume-value" for="mix-amb" data-amb-gain-value>100%</output></div>' +
         '<p class="meta">«Дождь и город» — второй слой поверх базы: гул под машинами, дрон, сирена. Вкл-выкл слоя — на странице «Аудио-стенд».</p>' +
+        '<div class="mixer-voice">' +
+          '<div class="volume-row"><label for="mix-voice-mode">Озвучка</label><select id="mix-voice-mode" class="mixer-select" data-voice-mode><option value="solo">Только голос</option><option value="together">Вместе с темой</option></select></div>' +
+          '<div class="volume-row"><label for="mix-voice-pick">Голос</label><select id="mix-voice-pick" class="mixer-select" data-voice-pick><option value="">Авто</option></select></div>' +
+          '<div class="volume-row"><label for="mix-voice-rate">Темп речи</label><input id="mix-voice-rate" class="volume-slider" type="range" min="70" max="130" step="5" value="95" data-voice-rate aria-label="Темп речи"><output class="volume-value" for="mix-voice-rate" data-voice-rate-value>95%</output></div>' +
+        "</div>" +
         '<div class="volume-row"><button class="layer-toggle" type="button" data-preset-night aria-label="Включить ночной режим">Ночной режим</button><span class="meta">тише, эффекты минимум</span></div>' +
         '<div class="mixer-themes">' +
           '<div class="mixer-theme"><label for="mix-page-theme">Тема страницы</label><select id="mix-page-theme" data-page-theme><option value="archive">Архив</option><option value="polotno">Полотно</option><option value="sol">Соль</option></select></div>' +
@@ -505,6 +510,7 @@
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
       sync();
+      if (window.SolSound && window.SolSound.syncMixer) window.SolSound.syncMixer();
       uiSound("open");
     }
     function close() {
