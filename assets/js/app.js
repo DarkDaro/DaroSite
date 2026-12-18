@@ -2109,51 +2109,116 @@
   }
 
   function graphEdges() {
+    var byId = {};
+    SITE.characters.forEach(function (item) { byId[item.id] = item; });
+    var pairs = {};
     var edges = [];
-    var seen = {};
     SITE.characters.forEach(function (item) {
       (item.relations || []).forEach(function (relation) {
-        var target = findCharacter(relation.id);
+        var target = byId[relation.id];
         if (!target || target.id === item.id) return;
         var key = [item.id, target.id].sort().join("|");
-        if (seen[key]) return;
-        seen[key] = true;
-        edges.push({ a: item.id, b: target.id, role: relation.role });
+        if (!pairs[key]) {
+          pairs[key] = { a: item.id, b: target.id, roles: {} };
+          edges.push(pairs[key]);
+        }
+        pairs[key].roles[item.id] = relation.role;
       });
     });
     return edges;
   }
 
-  function graphNode(item) {
+  function graphDegrees(edges) {
+    var degrees = {};
+    edges.forEach(function (edge) {
+      degrees[edge.a] = (degrees[edge.a] || 0) + 1;
+      degrees[edge.b] = (degrees[edge.b] || 0) + 1;
+    });
+    return degrees;
+  }
+
+  function graphNodeRadius(degree) {
+    return 20 + Math.min(12, (degree || 0) * 1.4);
+  }
+
+  function graphGeometry(edge) {
+    var a = findCharacter(edge.a);
+    var b = findCharacter(edge.b);
+    if (!a || !b || !a.graph || !b.graph) return null;
+    var x1 = a.graph.x;
+    var y1 = a.graph.y;
+    var x2 = b.graph.x;
+    var y2 = b.graph.y;
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    var bend = Math.min(32, Math.max(14, dist * 0.12));
+    var cx = (x1 + x2) / 2 - (dy / dist) * bend;
+    var cy = (y1 + y2) / 2 + (dx / dist) * bend;
+    return {
+      d: "M" + x1 + " " + y1 + " Q " + cx + " " + cy + " " + x2 + " " + y2,
+      mx: (x1 + 2 * cx + x2) / 4,
+      my: (y1 + 2 * cy + y2) / 4
+    };
+  }
+
+  function graphNode(item, degree) {
     var point = item.graph || { x: 0, y: 0 };
-    return '<g class="graph-node" data-graph-id="' + esc(item.id) + '" role="button" tabindex="0" aria-label="' + esc(item.name) + ', ' + esc(item.role) + '">' +
-      '<circle class="graph-node-ring" cx="' + point.x + '" cy="' + point.y + '" r="24"></circle>' +
+    var r = graphNodeRadius(degree);
+    return '<g class="graph-node graph-node--' + esc(item.group || "secondary") + '" data-graph-id="' + esc(item.id) + '" role="button" tabindex="0" aria-label="' + esc(item.name) + ', ' + esc(item.role) + ', связей: ' + (degree || 0) + '">' +
+      '<circle class="graph-node-halo" cx="' + point.x + '" cy="' + point.y + '" r="' + (r + 8) + '"></circle>' +
+      '<circle class="graph-node-ring" cx="' + point.x + '" cy="' + point.y + '" r="' + r + '"></circle>' +
       '<text class="graph-node-mark" x="' + point.x + '" y="' + (point.y + 4) + '">' + esc(initials(item.name)) + '</text>' +
-      '<text class="graph-node-label" x="' + point.x + '" y="' + (point.y + 42) + '">' + esc(item.name) + '</text>' +
+      '<text class="graph-node-label" x="' + point.x + '" y="' + (point.y + r + 17) + '">' + esc(item.name) + '</text>' +
       '</g>';
   }
 
   function graphEdge(edge) {
     var a = findCharacter(edge.a);
     var b = findCharacter(edge.b);
-    if (!a || !b || !a.graph || !b.graph) return "";
-    return '<g class="graph-edge" data-edge-a="' + esc(a.id) + '" data-edge-b="' + esc(b.id) + '">' +
-      '<title>' + esc(a.name + " / " + b.name + ": " + edge.role) + '</title>' +
-      '<line x1="' + a.graph.x + '" y1="' + a.graph.y + '" x2="' + b.graph.x + '" y2="' + b.graph.y + '"></line>' +
+    var geometry = graphGeometry(edge);
+    if (!a || !b || !geometry) return "";
+    var roles = edge.roles || {};
+    var roleA = roles[a.id] || "";
+    var roleB = roles[b.id] || "";
+    var titleParts = [];
+    if (roleA) titleParts.push(a.name + ": " + roleA);
+    if (roleB) titleParts.push(b.name + ": " + roleB);
+    return '<g class="graph-edge" data-edge-a="' + esc(a.id) + '" data-edge-b="' + esc(b.id) + '" data-role-a="' + esc(roleA) + '" data-role-b="' + esc(roleB) + '">' +
+      '<title>' + esc(a.name + " / " + b.name + (titleParts.length ? ". " + titleParts.join("; ") : "")) + '</title>' +
+      '<path class="graph-edge-line" d="' + geometry.d + '"></path>' +
+      '<path class="graph-edge-flow" d="' + geometry.d + '"></path>' +
+      '<text class="graph-edge-label" x="' + geometry.mx.toFixed(1) + '" y="' + geometry.my.toFixed(1) + '">' + esc(roleA || roleB) + '</text>' +
       '</g>';
   }
 
-  function graphPanel(item) {
+  function graphPanel(item, edges) {
     var groupLabel = { main: "Основной состав", secondary: "Второстепенный", outside: "Вне системы" }[item.group] || "Персонаж";
-    var relations = (item.relations || []).map(function (relation) {
+    var connections = [];
+    var seen = {};
+    (item.relations || []).forEach(function (relation) {
       var target = findCharacter(relation.id);
-      if (!target) return "";
-      return '<a class="relation-row" href="' + U.dossierUrl(target.id) + '"><span class="rel-name">' + esc(target.name) + '</span><span class="rel-role">' + esc(relation.role) + '</span></a>';
+      if (!target || target.id === item.id) return;
+      if (!edges.some(function (edge) { return (edge.a === item.id && edge.b === target.id) || (edge.b === item.id && edge.a === target.id); })) return;
+      seen[target.id] = true;
+      connections.push({ target: target, role: relation.role });
+    });
+    edges.forEach(function (edge) {
+      if (edge.a !== item.id && edge.b !== item.id) return;
+      var otherId = edge.a === item.id ? edge.b : edge.a;
+      if (seen[otherId]) return;
+      var other = findCharacter(otherId);
+      if (!other) return;
+      seen[otherId] = true;
+      connections.push({ target: other, role: edge.roles[otherId] || edge.roles[item.id] || "" });
+    });
+    var relations = connections.map(function (connection) {
+      return '<a class="relation-row" href="' + U.dossierUrl(connection.target.id) + '"><span class="rel-name">' + esc(connection.target.name) + '</span><span class="rel-role">' + esc(connection.role) + '</span></a>';
     }).join("");
-    return '<p class="eyebrow">' + esc(groupLabel) + '</p>' +
+    return '<p class="eyebrow graph-eyebrow graph-eyebrow--' + esc(item.group || "secondary") + '">' + esc(groupLabel) + '</p>' +
       '<h2>' + esc(item.name) + '</h2>' +
       '<p>' + esc(item.role) + '</p>' +
-      '<p class="meta">' + esc(item.status) + ' / ' + esc(item.faction) + '</p>' +
+      '<p class="meta">' + esc(item.status) + ' / ' + esc(item.faction) + ' / связей: ' + connections.length + '</p>' +
       '<div class="relation-list mt-16">' + (relations || '<p class="meta">Связей в архиве нет.</p>') + '</div>' +
       '<div class="mt-24"><a class="link-arrow" href="' + U.dossierUrl(item.id) + '">Открыть досье</a></div>';
   }
@@ -2161,21 +2226,39 @@
   function renderGraph() {
     var items = SITE.characters.slice();
     var edges = graphEdges();
+    var degrees = graphDegrees(edges);
+    var kira = findCharacter("kira");
+    var centerX = kira && kira.graph ? kira.graph.x : 420;
+    var centerY = kira && kira.graph ? kira.graph.y : 300;
+    var orbits = '<g class="graph-orbits" aria-hidden="true">' +
+      [95, 180, 265].map(function (r) {
+        return '<circle cx="' + centerX + '" cy="' + centerY + '" r="' + r + '"></circle>';
+      }).join("") +
+      '<line x1="' + (centerX - 330) + '" y1="' + centerY + '" x2="' + (centerX + 330) + '" y2="' + centerY + '"></line>' +
+      '<line x1="' + centerX + '" y1="' + (centerY - 240) + '" x2="' + centerX + '" y2="' + (centerY + 240) + '"></line>' +
+      '</g>';
     var lines = edges.map(graphEdge).join("");
-    var nodes = items.map(graphNode).join("");
-    var svg = '<svg viewBox="0 0 840 600" role="img" aria-label="Граф связей персонажей Соляного протокола">' +
-      '<rect width="840" height="600" fill="transparent"></rect>' +
-      lines + nodes +
+    var nodes = items.map(function (item) { return graphNode(item, degrees[item.id] || 0); }).join("");
+    var svg = '<svg viewBox="0 0 840 600" role="group" aria-label="Граф связей персонажей Соляного протокола">' +
+      '<defs>' +
+        '<pattern id="graph-grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="rgba(79,232,255,0.075)" stroke-width="1"></path></pattern>' +
+        '<radialGradient id="graph-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(79,232,255,0.12)"></stop><stop offset="55%" stop-color="rgba(255,61,154,0.05)"></stop><stop offset="100%" stop-color="rgba(2,5,11,0)"></stop></radialGradient>' +
+      '</defs>' +
+      '<rect width="840" height="600" fill="url(#graph-grid)"></rect>' +
+      '<circle cx="' + centerX + '" cy="' + centerY + '" r="290" fill="url(#graph-glow)" aria-hidden="true"></circle>' +
+      orbits +
+      '<g class="graph-edges">' + lines + '</g>' +
+      '<g class="graph-nodes">' + nodes + '</g>' +
       '</svg>';
 
-    main.innerHTML = pageHead("Мир / связи", "Кто кому что должен", "Одиннадцать досье и связи между ними: кураторы, свидетели, долги и подопечные.", [items.length + " персонажей", edges.length + " связей", "простой SVG"]) +
+    main.innerHTML = pageHead("Мир / связи", "Кто кому что должен", "Одиннадцать досье и связи между ними: кураторы, свидетели, долги и подопечные.", [items.length + " персонажей", edges.length + " связей", "цвет по группам"]) +
       '<section class="section--tight"><div class="wrap">' +
         '<div class="graph-toolbar"><div class="graph-filters" role="group" aria-label="Фильтр графа">' +
           '<button type="button" class="graph-filter" data-graph-filter="all" aria-pressed="true">Все</button>' +
           '<button type="button" class="graph-filter" data-graph-filter="main" aria-pressed="false">Основные</button>' +
           '<button type="button" class="graph-filter" data-graph-filter="secondary" aria-pressed="false">Второстепенные</button>' +
           '<button type="button" class="graph-filter" data-graph-filter="outside" aria-pressed="false">Вне системы</button>' +
-        '</div><p class="meta">Нажмите на узел или имя.</p></div>' +
+        '</div><p class="meta">Нажмите на узел: его связи подсветятся, остальные уйдут в тень.</p></div>' +
         '<p class="meta graph-mobile-note">Граф можно листать по горизонтали.</p>' +
         '<div class="graph-layout"><div class="graph-canvas" tabindex="0" aria-label="Граф связей, можно прокручивать по горизонтали">' + svg + '</div><aside class="map-panel graph-panel" id="graph-panel" aria-live="polite"></aside></div>' +
         '<p class="meta mt-24">Связи взяты из досье. <a class="link-quiet" href="characters.html">Все персонажи</a></p>' +
@@ -2191,13 +2274,30 @@
       var item = findCharacter(id);
       if (!item || !panel) return;
       currentId = id;
-      panel.innerHTML = graphPanel(item);
-      nodeElements.forEach(function (node) {
-        node.setAttribute("aria-pressed", node.getAttribute("data-graph-id") === id ? "true" : "false");
-      });
+      panel.innerHTML = graphPanel(item, edges);
+      var neighbors = {};
       edgeElements.forEach(function (edge) {
-        var active = edge.getAttribute("data-edge-a") === id || edge.getAttribute("data-edge-b") === id;
+        var a = edge.getAttribute("data-edge-a");
+        var b = edge.getAttribute("data-edge-b");
+        var active = a === id || b === id;
         edge.classList.toggle("is-active", active);
+        edge.classList.toggle("is-dim", !active);
+        if (active) {
+          if (a === id) neighbors[b] = true;
+          else neighbors[a] = true;
+          var label = edge.querySelector(".graph-edge-label");
+          if (label) {
+            var role = a === id ? edge.getAttribute("data-role-a") : edge.getAttribute("data-role-b");
+            if (!role) role = a === id ? edge.getAttribute("data-role-b") : edge.getAttribute("data-role-a");
+            label.textContent = role || "";
+          }
+        }
+      });
+      nodeElements.forEach(function (node) {
+        var nodeId = node.getAttribute("data-graph-id");
+        node.setAttribute("aria-pressed", nodeId === id ? "true" : "false");
+        node.classList.toggle("is-dim", nodeId !== id && !neighbors[nodeId]);
+        node.classList.toggle("is-neighbor", !!neighbors[nodeId]);
       });
     }
 

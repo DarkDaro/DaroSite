@@ -1358,6 +1358,9 @@ body[data-part="3"] { --amber: #cf7a63; --amber-dim: #a55e4c; --amber-line: rgba
 .graph-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
 .graph-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .graph-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--line);
@@ -1368,28 +1371,69 @@ body[data-part="3"] { --amber: #cf7a63; --amber-dim: #a55e4c; --amber-line: rgba
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: border-color 180ms var(--ease), color 180ms var(--ease), background 180ms var(--ease);
 }
+.graph-filter::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fog); opacity: 0.6; }
+.graph-filter[data-graph-filter="all"]::before { background: linear-gradient(135deg, var(--amber), var(--cyan) 55%, var(--pink)); opacity: 0.9; }
+.graph-filter[data-graph-filter="main"]::before { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.graph-filter[data-graph-filter="secondary"]::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.graph-filter[data-graph-filter="outside"]::before { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
 .graph-filter:hover,
 .graph-filter:focus-visible { border-color: var(--line-2); color: var(--bone); outline: none; }
-.graph-filter[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: rgba(210, 160, 92, 0.07); }
+.graph-filter[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: rgba(255, 180, 84, 0.08); }
 .graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
-.graph-canvas { border: 1px solid var(--line); background: #03060c; overflow: hidden; }
+.graph-canvas {
+  border: 1px solid var(--line);
+  background: #02050b;
+  overflow: hidden;
+  box-shadow: inset 0 0 60px rgba(2, 5, 11, 0.85), 0 0 40px rgba(79, 232, 255, 0.04);
+}
 .graph-canvas:focus-visible { outline: 1px solid var(--amber); outline-offset: 3px; }
 .graph-canvas svg { width: 100%; height: auto; display: block; }
 .graph-mobile-note { display: none; }
-.graph-node { cursor: pointer; }
+.graph-orbits circle { fill: none; stroke: rgba(79, 232, 255, 0.11); stroke-width: 1; stroke-dasharray: 2 7; }
+.graph-orbits line { stroke: rgba(79, 232, 255, 0.07); stroke-width: 1; }
+.graph-node { cursor: pointer; transition: opacity 220ms var(--ease); }
 .graph-node:focus { outline: none; }
-.graph-node.is-hidden { display: none; }
-.graph-node .graph-node-ring { fill: #08131f; stroke: var(--amber); stroke-width: 1.2; transition: fill 180ms var(--ease), stroke-width 180ms var(--ease); }
-.graph-node .graph-node-mark { fill: var(--bone); font-family: var(--mono); font-size: 12px; text-anchor: middle; }
-.graph-node .graph-node-label { fill: var(--bone); font-family: var(--mono); font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: rgba(3, 6, 12, 0.82); stroke-width: 3px; }
-.graph-node:hover .graph-node-ring,
-.graph-node[aria-pressed="true"] .graph-node-ring,
-.graph-node:focus-visible .graph-node-ring { fill: rgba(210, 160, 92, 0.2); stroke-width: 2.2; }
-.graph-edge line { stroke: rgba(210, 160, 92, 0.22); stroke-width: 1; transition: stroke 180ms var(--ease), stroke-width 180ms var(--ease); }
-.graph-edge.is-active line { stroke: var(--amber); stroke-width: 2; }
+.graph-node.is-hidden,
 .graph-edge.is-hidden { display: none; }
+.graph-node--main { --node-color: var(--amber); --node-face: #20170b; --node-fill: rgba(255, 180, 84, 0.16); --node-glow: rgba(255, 180, 84, 0.4); }
+.graph-node--secondary { --node-color: var(--cyan); --node-face: #081a23; --node-fill: rgba(79, 232, 255, 0.14); --node-glow: rgba(79, 232, 255, 0.36); }
+.graph-node--outside { --node-color: var(--pink); --node-face: #200a17; --node-fill: rgba(255, 61, 154, 0.14); --node-glow: rgba(255, 61, 154, 0.36); }
+.graph-node .graph-node-halo { fill: none; stroke: transparent; stroke-width: 1.5; transition: stroke 180ms var(--ease), fill 180ms var(--ease); }
+.graph-node .graph-node-ring { fill: #06101d; stroke: var(--node-color); stroke-width: 1.6; transition: fill 180ms var(--ease), stroke-width 180ms var(--ease), filter 180ms var(--ease); }
+.graph-node .graph-node-mark { fill: var(--node-color); font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-anchor: middle; pointer-events: none; }
+.graph-node .graph-node-label { fill: var(--bone); font-family: var(--mono); font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: rgba(2, 5, 11, 0.9); stroke-width: 3px; pointer-events: none; transition: fill 180ms var(--ease); }
+.graph-node:hover .graph-node-halo,
+.graph-node:focus-visible .graph-node-halo { stroke: var(--node-color); fill: var(--node-fill); }
+.graph-node:hover .graph-node-ring,
+.graph-node:focus-visible .graph-node-ring { fill: var(--node-face); stroke-width: 2.2; filter: drop-shadow(0 0 8px var(--node-glow)); }
+.graph-node[aria-pressed="true"] .graph-node-ring { fill: var(--node-face); stroke-width: 2.6; filter: drop-shadow(0 0 12px var(--node-glow)); }
+.graph-node[aria-pressed="true"] .graph-node-halo { stroke: var(--node-color); fill: var(--node-fill); stroke-dasharray: 3 5; animation: graph-pulse 6s linear infinite; }
+.graph-node[aria-pressed="true"] .graph-node-label { fill: var(--node-color); }
+.graph-node.is-neighbor .graph-node-ring { fill: var(--node-face); stroke-width: 2; }
+.graph-node.is-dim { opacity: 0.28; }
+.graph-node.is-dim:hover,
+.graph-node.is-dim:focus-visible { opacity: 0.9; }
+.graph-edge { transition: opacity 220ms var(--ease); }
+.graph-edge-line { fill: none; stroke: rgba(127, 149, 164, 0.32); stroke-width: 1.1; transition: stroke 180ms var(--ease), stroke-width 180ms var(--ease); }
+.graph-edge-flow { fill: none; stroke: var(--cyan); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 3 16; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
+.graph-edge.is-active .graph-edge-line { stroke: var(--amber); stroke-width: 1.8; filter: drop-shadow(0 0 5px rgba(255, 180, 84, 0.35)); }
+.graph-edge.is-active .graph-edge-flow { opacity: 0.85; animation: graph-flow 1.8s linear infinite; }
+.graph-edge.is-dim { opacity: 0.22; }
+.graph-edge-label { fill: var(--amber); font-family: var(--mono); font-size: 9px; letter-spacing: 0.04em; text-anchor: middle; paint-order: stroke; stroke: rgba(2, 5, 11, 0.92); stroke-width: 4px; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
+.graph-edge.is-active .graph-edge-label { opacity: 1; }
+@keyframes graph-pulse { to { stroke-dashoffset: -64; } }
+@keyframes graph-flow { to { stroke-dashoffset: -38; } }
 .graph-panel { min-height: 100%; }
+.graph-panel .eyebrow { display: flex; align-items: center; gap: 8px; }
+.graph-panel .graph-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px var(--cyan); opacity: 1; }
+.graph-panel .graph-eyebrow--main::before { background: var(--amber); box-shadow: 0 0 9px var(--amber); }
+.graph-panel .graph-eyebrow--outside::before { background: var(--pink); box-shadow: 0 0 9px var(--pink); }
+@media (prefers-reduced-motion: reduce) {
+  .graph-node[aria-pressed="true"] .graph-node-halo,
+  .graph-edge.is-active .graph-edge-flow { animation: none; }
+}
 @media (max-width: 980px) {
   .graph-layout { grid-template-columns: 1fr; }
 }
