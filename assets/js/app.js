@@ -431,7 +431,16 @@
   }
 
   function renderHome() {
-    var first = SITE.chapters.filter(function (c) { return c.status === "опубликовано"; });
+    var accessGroups = [
+      { state: "full", title: "Открыто целиком" },
+      { state: "preview", title: "Фрагментом" },
+      { state: "closed", title: "В архиве" }
+    ];
+    var chapterGroups = accessGroups.map(function (group) {
+      var list = SITE.chapters.filter(function (chapter) { return accessState(chapter) === group.state; });
+      if (!list.length) return "";
+      return '<div class="part-block"><div class="part-head"><h3>' + group.title + '</h3><span class="meta">' + list.length + " " + U.plural(list.length, ["глава", "главы", "глав"]) + '</span></div><div class="toc">' + list.map(tocItem).join("") + "</div></div>";
+    }).join("");
     var worldLinks = [
       { label: "Персонажи", href: "characters.html", count: SITE.characters.length, num: "01" },
       { label: "Локации", href: "locations.html", count: SITE.locations.length, num: "02" },
@@ -477,8 +486,8 @@
       "</div></section>" +
 
       '<section class="section"><div class="wrap">' +
-        sectionHead("01 / содержание", "Первые " + first.length + " " + U.plural(first.length, ["глава", "главы", "глав"])) +
-        '<div class="toc">' + first.map(tocItem).join("") + "</div>" +
+        sectionHead("01 / содержание", "Главы романа") +
+        '<div class="part-stack">' + chapterGroups + "</div>" +
         '<div class="mt-24"><a class="link-arrow" href="book.html#contents">Полное содержание</a></div>' +
       "</div></section>" +
 

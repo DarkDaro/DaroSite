@@ -36,7 +36,7 @@
 |---|---|
 | [Библиотека](https://darkdaro.github.io/DaroSite/library.html) | книги и материалы архива |
 | [Книга](https://darkdaro.github.io/DaroSite/book.html) | роман в трёх частях и 34 главы, «Бумажный след»: 12 архивных документов |
-| [Читалка](https://darkdaro.github.io/DaroSite/chapter.html?n=1) | полный текст глав 1-34 |
+| [Читалка](https://darkdaro.github.io/DaroSite/chapter.html?n=1) | главы 1-5 целиком, 6-10 фрагментом, 11-34 фабулой |
 | [Мир](https://darkdaro.github.io/DaroSite/world.html) | персонажи, локации, организации, имплантаты, вооружение, хронология и словарь |
 | [Карта](https://darkdaro.github.io/DaroSite/map.html) | интерактивный разрез Кассия: ярусы, дно, слой Полотна, 10 локаций |
 | [Граф связей](https://darkdaro.github.io/DaroSite/graph.html) | 11 персонажей и 26 связей между ними |
@@ -45,9 +45,7 @@
 | [Питч](https://darkdaro.github.io/DaroSite/pitch.html) | логлайн, аннотация, короткий и полный синопсис с закрытым финалом, обзор мира, факты и печать в PDF |
 | [Словарь](https://darkdaro.github.io/DaroSite/glossary.html) | 29 терминов мира Кассия отдельной страницей |
 | [Хронология](https://darkdaro.github.io/DaroSite/timeline.html) | 29 событий отдельной страницей |
-| [Издателям](https://darkdaro.github.io/DaroSite/publishers.html) | справка о рукописи и условия запроса текста |
 | [Аудио-стенд](https://darkdaro.github.io/DaroSite/sounds.html) | темы, эффекты, сцены и маршруты звука |
-| [Поддержка](https://darkdaro.github.io/DaroSite/support.html) | платформы поддержки; архив остаётся бесплатным |
 
 Архивные документы: передача Z-9, протокол, накладная, радиоперехват, допрос Норы, протокол совета, список покупателей, медкарта, приказ на зачистку, схема впрыска, пропускной журнал КПП и журнал фильтров.
 
