@@ -42,12 +42,12 @@
 
   /* Названия треков для системного плеера (наушники, шторка уведомлений). */
   var TRACK_TITLES = {
-    rain: "Дождь — старый базовый трек",
-    paper: "Бумага — книга",
-    industry: "Индустрия — архив",
+    rain: "Дождь — карта города",
+    paper: "Бумага — библиотека и книга",
+    industry: "Индустрия — издателям",
     neon: "Неон — галерея",
-    signal: "Сигнал — о проекте",
-    "rain-heavy": "Сильный дождь — главная",
+    signal: "Сигнал — автор",
+    "rain-heavy": "Сильный дождь — главная и часть 1",
     "city-night": "Ночной город — мир",
     drone: "Дрон — часть 3",
     machines: "Машины — часть 2",
@@ -111,7 +111,12 @@
   var sampleBuffers = {};
   var sampleLoading = {};
   var sampleBroken = {};
-  var PREFETCH = ["click", "page", "open", "close", "toggle"];
+  var PREFETCH = [
+    "click", "page", "open", "close", "toggle", "select", "remove", "found",
+    "error", "glitch", "boot", "chime", "hint", "key", "shutter", "shutterLong",
+    "whoosh", "windSwoosh", "buzz", "affirm", "confirm", "reject"
+  ];
+  var TONE_SCALE = 6; /* синтез-фолбэк идёт в ту же шину, что и сэмплы */
 
   var audio = null; /* активный музыкальный элемент: указатель на audioA/audioB */
   var audioTwin = null; /* второй элемент для кроссфейда */
@@ -124,7 +129,10 @@
   var duck = 1; /* утопление музыки и слоя, пока звучит озвучка */
   var fonEnabled = true; /* общий тумблер фоновой темы */
   var currentTrack = "rain";
-  var fadeFrame = 0;
+  var ambFadeFrame = 0;
+  var previewEl = null;
+  var previewNotify = null;
+  var samplePending = {};
   var saveAt = 0;
   var gestureArmed = false;
   var fxContext = null;
@@ -166,13 +174,16 @@
     if (page === "gallery") return "neon";
     if (page === "about") return "signal";
     if (page === "world" || page === "characters" || page === "locations" || page === "corporations" ||
-        page === "implants" || page === "weapons" || page === "map" || page === "dossier" ||
+        page === "implants" || page === "weapons" || page === "dossier" ||
         page === "glossary" || page === "timeline") {
       return "city-night";
     }
+    /* Разрез города — старый мягкий дождь: он тише «тяжёлого» и не спорит
+       с подписями схемы. */
+    if (page === "map") return "rain";
     if (page === "graph") return "weave";
     if (page === "404") return "station";
-    if (page === "publishers" || page === "pitch") return "paper";
+    if (page === "publishers" || page === "pitch") return "industry";
     if (page === "support") return "sea";
     /* Стенд звука: тема не запускается сама, чтобы не мешала проверке
        эффектов; темы включаются явно кнопками «Пуск» и сценами. */
@@ -318,20 +329,19 @@
   function musicLevel() { return MUSIC_BASE * musicBus * masterVolume; }
   function layerLevel() { return LAYER_BASE * ambGain * masterVolume; }
   function effectLevel() { return EFFECT_BASE * fxScale * masterVolume; }
-  /* Голос озвучки не зависит от общего mute: нажал «Озвучить» — голос звучит,
-     музыку и эффекты не трогаем. При выключенном звуке голос идёт на базовой громкости. */
-  function voiceLevel() { return VOICE_BASE * (enabled ? masterVolume : DEFAULT_VOLUME); }
+  /* Голос идёт по общей громкости: кнопка «Звук» глушит музыку, эффекты и речь
+     разом. Явное «Озвучить» включает звук, если он был выключен. */
+  function voiceLevel() { return VOICE_BASE * masterVolume; }
+  function previewVolume() { return enabled ? Math.min(1, 0.9 * masterVolume) : 0; }
+  function ambientTarget() { return enabled && fonEnabled && ambEnabled && ambientLayer !== "none" ? layerLevel() * duck : 0; }
 
   /* Настройки второго слоя: вкл/выкл и громкость слоя — независимо от общей громкости. */
   function setAmbEnabled(value) {
     ambEnabled = !!value;
     writeAmbEnabled(ambEnabled);
     if (!ambient) return;
-    if (ambEnabled && enabled && masterVolume > 0 && ambientLayer !== "none") playAmbient();
-    else if (!ambEnabled) {
-      ambient.volume = 0;
-      ambient.pause();
-    }
+    if (ambEnabled && enabled && fonEnabled && masterVolume > 0 && ambientLayer !== "none") playAmbient();
+    else if (!ambEnabled) stopAmbient();
   }
 
   /* Общий тумблер фоновой темы: глушит и тему, и второй слой целиком.
@@ -340,15 +350,13 @@
     fonEnabled = !!value;
     writeFonEnabled(fonEnabled);
     if (!fonEnabled) {
+      cancelFade(audio);
       killFading();
       if (audio) {
         try { audio.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
         audio.pause();
       }
-      if (ambient) {
-        ambient.volume = 0;
-        ambient.pause();
-      }
+      stopAmbient();
     } else if (enabled) {
       play();
       playAmbient();
@@ -393,7 +401,8 @@
         input.style.setProperty("--volume", percent + "%");
         if (input.value !== String(percent)) input.value = String(percent);
         var output = input.parentElement.querySelector("output");
-        if (output) output.textContent = percent + "%";
+        var text = percent + "%";
+        if (output && output.textContent !== text) output.textContent = text;
       });
     });
     syncVoiceControls();
@@ -411,9 +420,22 @@
     });
   }
 
+  /* Полная синхронизация: общая громкость, шины микшера и озвучка.
+     Нужна после пересборки страницы, микшера и стенда. */
+  function syncAllControls() {
+    syncVolumeControls();
+    syncMixerControls();
+  }
+
   function applyVolumes() {
+    cancelFade(audio);
     if (audio) audio.volume = enabled && fonEnabled ? musicLevel() * duck : 0;
-    if (ambient) ambient.volume = enabled && fonEnabled && ambEnabled && ambientLayer !== "none" ? layerLevel() * duck : 0;
+    if (ambient) {
+      var target = ambientTarget();
+      if (ambFadeFrame) stopAmbientFade();
+      ambient.volume = ambient.paused ? 0 : target;
+    }
+    if (previewEl) previewEl.volume = previewVolume();
     if (fxGain && fxContext) {
       fxGain.gain.setTargetAtTime(effectLevel(), fxContext.currentTime, 0.015);
     }
@@ -431,10 +453,6 @@
     if (!isFinite(value)) return;
     masterVolume = Math.max(0, Math.min(1, value));
     writeVolume(masterVolume);
-    if (fadeFrame) {
-      window.cancelAnimationFrame(fadeFrame);
-      fadeFrame = 0;
-    }
     applyVolumes();
     if (enabled && masterVolume > 0 && audio && audio.paused) play();
     syncVolumeControls();
@@ -457,47 +475,121 @@
     else button.classList.add("is-muted");
   }
 
+  /* Анимация плавности живёт на самом элементе: при быстрой смене сцен
+     элемент может вернуться в активные, и старое затухание не должно
+     погасить уже новый трек. */
+  function cancelFade(el) {
+    if (!el) return;
+    if (el.__fadeFrame) {
+      window.cancelAnimationFrame(el.__fadeFrame);
+      el.__fadeFrame = 0;
+    }
+    var at = fading.indexOf(el);
+    if (at !== -1) fading.splice(at, 1);
+  }
+
   function fadeTo(target, duration) {
     if (!audio) return;
-    if (fadeFrame) window.cancelAnimationFrame(fadeFrame);
-    var start = audio.volume;
+    var el = audio;
+    cancelFade(el);
+    var start = el.volume;
     var started = window.performance.now();
     function step(now) {
+      if (el !== audio) {
+        el.__fadeFrame = 0;
+        return;
+      }
       var progress = Math.min(1, (now - started) / duration);
       var value = start + (target - start) * progress;
-      audio.volume = Math.max(0, Math.min(1, value));
-      if (progress < 1) fadeFrame = window.requestAnimationFrame(step);
-      else fadeFrame = 0;
+      el.volume = Math.max(0, Math.min(1, value));
+      if (progress < 1) el.__fadeFrame = window.requestAnimationFrame(step);
+      else el.__fadeFrame = 0;
     }
-    fadeFrame = window.requestAnimationFrame(step);
+    el.__fadeFrame = window.requestAnimationFrame(step);
   }
 
   /* Затухание уходящего элемента: отдельная от fadeTo анимация,
      чтобы старый трек молчал к моменту, когда новый набрал громкость. */
   function fadeOutAndStop(el, duration) {
+    cancelFade(el);
     var start = el.volume;
     var started = window.performance.now();
+    fading.push(el);
     function step(now) {
+      if (fading.indexOf(el) === -1) {
+        el.__fadeFrame = 0;
+        return;
+      }
       var p = Math.min(1, (now - started) / duration);
       el.volume = Math.max(0, start * (1 - p));
-      if (p < 1) window.requestAnimationFrame(step);
-      else {
+      if (p < 1) {
+        el.__fadeFrame = window.requestAnimationFrame(step);
+      } else {
+        el.__fadeFrame = 0;
         el.pause();
         try { el.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
+        var at = fading.indexOf(el);
+        if (at !== -1) fading.splice(at, 1);
       }
     }
-    window.requestAnimationFrame(step);
+    el.__fadeFrame = window.requestAnimationFrame(step);
   }
 
   /* Принудительный тихий стоп всех уходящих элементов: выключение звука,
      стоп сцены, уход вкладки — старый трек не должен доигрывать в тени. */
   function killFading() {
-    fading.forEach(function (el) {
+    fading.slice().forEach(function (el) {
+      cancelFade(el);
       el.volume = 0;
       el.pause();
       try { el.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
     });
     fading = [];
+  }
+
+  /* Превью файла на аудио-стенде: слушается через ту же общую громкость,
+     останавливается при выключении звука и не живёт поверх перехода. */
+  function previewStop(notify) {
+    if (!previewEl) return;
+    var el = previewEl;
+    var callback = previewNotify;
+    previewEl = null;
+    previewNotify = null;
+    try {
+      el.pause();
+      el.currentTime = 0;
+    } catch (error) { /* элемент уже без источника */ }
+    if (notify && callback) callback("stop");
+  }
+
+  function previewPlay(url, notify) {
+    previewStop(true);
+    var resume = !!(audio && !audio.paused && enabled && fonEnabled && currentTrack);
+    if (!enabled) setEnabled(true);
+    if (!url) {
+      if (resume) play();
+      return;
+    }
+    /* «Одновременно играет один файл»: на время превью тема и слой молчат,
+       после конца файла фон возвращается, ручной стоп — нет. */
+    if (audio) audio.pause();
+    stopAmbient();
+    var el = new Audio(url);
+    el.preload = "auto";
+    el.volume = previewVolume();
+    previewEl = el;
+    previewNotify = typeof notify === "function" ? notify : null;
+    function finish(reason) {
+      if (previewEl !== el) return;
+      previewEl = null;
+      previewNotify = null;
+      if (reason === "ended" && resume && enabled && fonEnabled && currentTrack && audio && audio.paused) play();
+      if (notify) notify(reason);
+    }
+    el.addEventListener("ended", function () { finish("ended"); });
+    el.addEventListener("error", function () { finish("error"); });
+    var promise = el.play();
+    if (promise && promise.catch) promise.catch(function () { finish("error"); });
   }
 
   /* Кроссфейд при смене трека «на ходу»: активный элемент уходит в
@@ -507,8 +599,8 @@
     var old = audio;
     audio = audioTwin;
     audioTwin = old;
+    cancelFade(audio);
     if (old && !old.paused && old.volume > 0.02) {
-      fading.push(old);
       fadeOutAndStop(old, 1200);
     }
     return old;
@@ -537,13 +629,49 @@
     doc.addEventListener("touchstart", wake, true);
   }
 
+  function stopAmbientFade() {
+    if (ambFadeFrame) {
+      window.cancelAnimationFrame(ambFadeFrame);
+      ambFadeFrame = 0;
+    }
+  }
+
+  function stopAmbient() {
+    stopAmbientFade();
+    if (ambient) {
+      ambient.volume = 0;
+      ambient.pause();
+    }
+  }
+
+  function fadeAmbient(target, duration) {
+    if (!ambient) return;
+    stopAmbientFade();
+    var start = ambient.volume;
+    var started = window.performance.now();
+    function step(now) {
+      var p = Math.min(1, (now - started) / Math.max(1, duration));
+      ambient.volume = Math.max(0, Math.min(1, start + (target - start) * p));
+      if (p < 1) ambFadeFrame = window.requestAnimationFrame(step);
+      else ambFadeFrame = 0;
+    }
+    ambFadeFrame = window.requestAnimationFrame(step);
+  }
+
   function playAmbient() {
     ensureSources();
-    if (!ambient || ambientLayer === "none" || !ambEnabled || !fonEnabled) return;
-    ambient.volume = layerLevel();
-    var promise = ambient.play();
-    if (promise && promise.catch) {
-      promise.catch(function () { /* автоплей ещё не разрешён — слой догонит при первом жесте */ });
+    if (!ambient || ambientLayer === "none" || !ambEnabled || !fonEnabled || !enabled) return;
+    var target = layerLevel() * duck;
+    if (ambient.paused) {
+      ambient.volume = 0;
+      var promise = ambient.play();
+      if (promise && promise.catch) {
+        promise.catch(function () { /* автоплей ещё не разрешён — слой догонит при первом жесте */ });
+      }
+      fadeAmbient(target, 1400);
+    } else {
+      stopAmbientFade();
+      ambient.volume = target;
     }
   }
 
@@ -574,19 +702,23 @@
   function play() {
     if (!audio || !enabled || masterVolume <= 0 || !fonEnabled || !currentTrack || !tracks[currentTrack]) return;
     ensureSources();
-    var level = musicLevel();
-    audio.volume = level * 0.75;
-    var promise = audio.play();
-    if (promise && promise.catch) {
-      promise.catch(function () {
-        if (button) {
-          button.classList.add("is-blocked");
-          button.title = "Нажмите, чтобы включить звук";
-        }
-        armGesture();
-      });
+    var level = musicLevel() * duck;
+    if (audio.paused) {
+      if (!audio.currentTime || audio.currentTime < 0.05) audio.volume = 0;
+      var promise = audio.play();
+      if (promise && promise.catch) {
+        promise.catch(function () {
+          if (button) {
+            button.classList.add("is-blocked");
+            button.title = "Нажмите, чтобы включить звук";
+          }
+          armGesture();
+        });
+      }
+      fadeTo(level, 950);
+    } else {
+      audio.volume = level;
     }
-    fadeTo(level, 1100);
     playAmbient();
     if (button) button.classList.remove("is-blocked");
     syncMediaSession();
@@ -598,15 +730,19 @@
     ambientLayer = next;
     if (!ambient) return;
     if (next === "none") {
-      ambient.pause();
+      stopAmbient();
       return;
     }
     if (ambientSrc !== tracks[next]) {
       ambientSrc = tracks[next];
+      stopAmbientFade();
       if (enabled) ambient.src = ambientSrc;
     }
-    if (enabled && ambEnabled && masterVolume > 0) playAmbient();
-    else ambient.volume = 0;
+    if (enabled && ambEnabled && fonEnabled && masterVolume > 0) playAmbient();
+    else {
+      stopAmbientFade();
+      ambient.volume = 0;
+    }
   }
 
   /* Тихая предзагрузка: файл кладётся в кэш браузера без воспроизведения. */
@@ -640,9 +776,11 @@
       audio.volume = 0;
       play();
     } else {
+      cancelFade(audio);
       killFading();
       if (enabled) {
         audio.src = tracks[name];
+        audio.volume = 0;
         play();
       }
     }
@@ -652,6 +790,7 @@
   function stopTrack() {
     currentTrack = "";
     if (audio) {
+      cancelFade(audio);
       try { audio.currentTime = 0; } catch (error) { /* метаданные ещё не готовы */ }
       audio.pause();
     }
@@ -669,8 +808,10 @@
       play();
     } else {
       stopSpeech(false);
+      previewStop(true);
       fadeTo(0, 320);
       killFading();
+      if (ambient && !ambient.paused) fadeAmbient(0, 320);
       window.setTimeout(function () {
         if (!enabled) {
           if (audio) {
@@ -698,10 +839,12 @@
     if (!audio) return;
     if (doc.hidden) {
       saveState();
+      cancelFade(audio);
       killFading();
       audio.pause();
-      if (ambient) ambient.pause();
+      stopAmbient();
       stopSpeech(false);
+      previewStop(true);
     } else if (enabled) {
       play();
     }
@@ -753,8 +896,9 @@
     osc.type = options.type || "sine";
     osc.frequency.setValueAtTime(freq, start);
     if (options.end) osc.frequency.exponentialRampToValueAtTime(Math.max(20, options.end), start + duration);
+    var peak = Math.max(0.0001, (options.gain || 0.1) * TONE_SCALE);
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, options.gain || 0.1), start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(gain);
     gain.connect(fxGain);
@@ -782,7 +926,7 @@
     filter.frequency.value = 1150;
     filter.Q.value = 0.7;
     var gain = ctx.createGain();
-    gain.gain.value = gainValue;
+    gain.gain.value = gainValue * TONE_SCALE;
     src.connect(filter);
     filter.connect(gain);
     gain.connect(fxGain);
@@ -822,27 +966,37 @@
     PREFETCH.forEach(function (name) { loadSample(name); });
   }
 
-  function playSample(name) {
+  function playSample(name, options) {
     var file = SAMPLES[name];
     if (!file || sampleBroken[name]) return false;
     var ctx = ensureFx();
     if (!ctx) return false;
     var buffer = sampleBuffers[name];
     if (!buffer) {
-      /* Первый проигрыш может застигнуть загрузку: стартуем fetch и
-         честно говорим «сэмпл будет», без фолбэка в синтез. */
-      loadSample(name).then(function (ready) {
-        if (ready && name === "click") playSample("click");
-      });
+      /* Первый проигрыш может застигнуть загрузку: запоминаем один
+         отложенный запуск на сэмпл, чтобы спам кликов не сыграл пачкой. */
+      if (!samplePending[name]) {
+        samplePending[name] = true;
+        loadSample(name).then(function (ready) {
+          delete samplePending[name];
+          if (ready && enabled && masterVolume > 0) playSample(name, options);
+        });
+      }
       return true;
     }
     var source = ctx.createBufferSource();
     source.buffer = buffer;
     var gain = ctx.createGain();
-    var level = Math.min(1, effectLevel() * (SAMPLE_GAINS[name] || 1.8));
+    var scale = options && isFinite(options.gainScale) ? options.gainScale : 1;
+    var level = Math.min(1.5, (SAMPLE_GAINS[name] || 1.8) * scale);
     gain.gain.value = level;
     source.connect(gain);
     gain.connect(fxGain);
+    if (name === "click" || name === "tick") {
+      source.playbackRate.value = 0.96 + Math.random() * 0.08;
+    } else if (name === "page" || name === "key") {
+      source.playbackRate.value = 0.98 + Math.random() * 0.04;
+    }
     if (name === "page") {
       /* Клавиши не рубятся посреди удара: короткий спад громкости, потом стоп. */
       var start = ctx.currentTime + 0.01;
@@ -861,9 +1015,9 @@
     return true;
   }
 
-  function effect(name) {
+  function effect(name, options) {
     if (!enabled || masterVolume <= 0) return;
-    if (playSample(name)) return;
+    if (playSample(name, options)) return;
     if (name === "tick") {
       tone(1350, 0.025, { type: "square", gain: 0.02, end: 1100 });
     } else if (name === "click") {
@@ -972,7 +1126,8 @@
       input.style.setProperty("--volume", fill + "%");
       if (input.value !== String(ratePercent)) input.value = String(ratePercent);
       var output = input.parentElement.querySelector("output");
-      if (output) output.textContent = ratePercent + "%";
+      var text = ratePercent + "%";
+      if (output && output.textContent !== text) output.textContent = text;
     });
   }
 
@@ -1036,16 +1191,17 @@
   }
 
   function speak(text, sourceButton) {
+    /* Явное «Озвучить» — это согласие на звук: если он выключен, включаем.
+       Дальше кнопка «Звук» остаётся общим рубильником для музыки и речи. */
+    if (!enabled) setEnabled(true);
     if (!hasSpeech()) {
       effect("error");
       return;
     }
-    /* Озвучка самостоятельна: общий звук не включаем. В режиме «только
-       голос» тема и слой молчат, в режиме «вместе с темой» фон играет
-       приглушённым. */
     var clean = cleanSpeech(text);
     if (!clean) return;
     stopSpeech(false);
+    if (voiceMode !== "together") setDuck(0);
     if (!voice) voice = pickVoice();
     var parts = splitSpeech(clean);
     var token = speechToken;
@@ -1153,6 +1309,7 @@
         play();
         effect("toggle");
       } else if (testKind === "effect") {
+        if (!enabled) setEnabled(true);
         effect("found");
       } else if (testKind === "voice") {
         speak("Соляной протокол. Город Кассий. Дождь по расписанию.");
@@ -1160,11 +1317,32 @@
       return;
     }
 
+    /* Метки карты и графа — SVG-группы, не кнопки: ловим до общей проверки. */
+    var mapNode = event.target.closest ? event.target.closest("[data-map-id], [data-graph-id]") : null;
+    if (mapNode) {
+      effect("select");
+      return;
+    }
+
     if (!target) return;
     if (target.matches("[data-sound-toggle]")) return;
     /* Открытие и закрытие диалогов звучит в chrome.js — там видно и путь через Ctrl+K, Esc и подложку. */
-    if (target.matches("[data-open-menu], [data-open-search], [data-close-menu], [data-close-search]")) return;
-    /* Особые звуки поверх обычного клика: пластина, слой 2, случайная глава. */
+    if (target.matches("[data-open-menu], [data-open-search], [data-close-menu], [data-close-search], [data-open-mixer], [data-close-mixer], [data-preset-night]")) return;
+    /* Стенд сам озвучивает превью, эффекты и сцены — не дублируем кликом. */
+    if (target.closest("[data-play], [data-fx], [data-fx-run]")) return;
+    if (target.closest("[data-scene]")) {
+      effect("select");
+      return;
+    }
+    /* Пластина: затвор на открытии, короткий вуш на листании. */
+    if (target.closest("[data-lb-prev], [data-lb-next]")) {
+      effect("whooshCine", { gainScale: 0.55 });
+      return;
+    }
+    if (target.closest("[data-close-lightbox]")) {
+      effect("close");
+      return;
+    }
     if (target.closest("[data-lightbox]")) {
       effect("shutter");
       return;
@@ -1175,6 +1353,23 @@
     }
     if (target.closest(".layer-toggle")) {
       effect("glitch");
+      return;
+    }
+    /* Фильтры, вкладки, метки карты и графа — мягкий выбор вместо щелчка. */
+    if (target.closest("[data-map-filter], [data-graph-filter], [data-map-id], [data-graph-id], [data-map-jump]")) {
+      effect("select");
+      return;
+    }
+    if (target.closest("[data-group], [data-search-filter]")) {
+      effect("select");
+      return;
+    }
+    if (target.closest("[data-filter]")) {
+      effect("toggle");
+      return;
+    }
+    if (target.closest("[data-filter-toggle], [data-sort]")) {
+      effect("toggle");
       return;
     }
     if (target.matches("button")) {
@@ -1283,7 +1478,7 @@
 
     var main = doc.getElementById("main");
     if (main && window.MutationObserver) {
-      new MutationObserver(function () { syncVolumeControls(); }).observe(main, { childList: true, subtree: true });
+      new MutationObserver(function () { syncAllControls(); }).observe(main, { childList: true, subtree: true });
     }
 
     if (hasSpeech()) {
@@ -1338,6 +1533,9 @@
     setVoicePref: setVoicePref,
     setVoiceRate: setVoiceRate,
     syncMixer: syncMixerControls,
+    syncAll: syncAllControls,
+    previewPlay: previewPlay,
+    previewStop: function () { previewStop(true); },
     effect: effect,
     speak: speak,
     stopVoice: function () { stopSpeech(true); },
