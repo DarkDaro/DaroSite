@@ -130,7 +130,7 @@
       '<div class="dialog-body">' +
         '<div class="search-field">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>' +
-          '<input type="search" id="search-input" placeholder="Глава, имя, место, термин" autocomplete="off" spellcheck="false" aria-label="Поисковый запрос">' +
+          '<input type="search" id="search-input" placeholder="Глава, имя, место, термин" autocomplete="off" spellcheck="false" aria-label="Поисковый запрос" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-activedescendant="">' +
         "</div>" +
         '<div class="search-filters" role="group" aria-label="Фильтр поиска">' +
           '<button type="button" class="search-filter" data-search-filter="all" aria-pressed="true">Все</button>' +
@@ -140,8 +140,8 @@
           '<button type="button" class="search-filter" data-search-filter="Словарь" aria-pressed="false">Словарь</button>' +
           '<button type="button" class="search-filter" data-search-filter="Галерея" aria-pressed="false">Галерея</button>' +
         "</div>" +
-        '<p class="meta search-hint" id="search-hint">Начните вводить. Стрелки и Enter работают.</p>' +
-        '<div class="search-results" id="search-results"></div>' +
+        '<p class="meta search-hint" id="search-hint" aria-live="polite">Начните вводить. Стрелки и Enter работают.</p>' +
+        '<div class="search-results" id="search-results" role="listbox" aria-label="Результаты поиска" tabindex="-1"></div>' +
       "</div>" +
     "</dialog>" +
     '<dialog class="menu-dialog" id="menu-dialog" aria-label="Меню">' +
@@ -306,11 +306,13 @@
 
     function open() {
       if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
+      else dialog.setAttribute("open");
       input.value = "";
       results.innerHTML = "";
       setFilter("all");
       hint.textContent = "Начните вводить. Стрелки и Enter работают.";
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
       window.setTimeout(function () { input.focus(); }, 30);
       uiSound("open");
     }
@@ -330,12 +332,16 @@
       if (!query) {
         results.innerHTML = "";
         hint.textContent = "Начните вводить. Стрелки и Enter работают.";
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
         soundQuiet = false;
         return;
       }
       if (!filtered.length) {
         results.innerHTML = '<p class="search-empty">Ничего не найдено. Попробуйте «Кира», «соль» или «дамба».</p>';
         hint.textContent = "0 результатов";
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
         if (!soundQuiet) { uiSound("error"); soundQuiet = true; }
         return;
       }
@@ -346,10 +352,10 @@
       });
       var html = "";
       Object.keys(groups).forEach(function (group) {
-        html += '<div class="search-group"><h3>' + esc(group) + "</h3>";
+        html += '<div class="search-group" role="presentation"><h3 role="presentation">' + esc(group) + "</h3>";
         groups[group].forEach(function (item) {
           var pos = current.indexOf(item);
-          html += '<a class="search-result" href="' + esc(item.url) + '" data-pos="' + pos + '">' +
+          html += '<a class="search-result" role="option" id="search-opt-' + pos + '" href="' + esc(item.url) + '" data-pos="' + pos + '">' +
             '<span class="r-title">' + highlight(item.title, query) + '</span>' +
             '<span class="r-type">' + esc(item.type) + '</span>' +
             '<span class="r-snippet">' + highlight(snippet(item.text, query), query) + '</span>' +
@@ -359,6 +365,7 @@
       });
       results.innerHTML = html;
       hint.textContent = filtered.length + " " + plural(filtered.length, ["результат", "результата", "результатов"]);
+      input.setAttribute("aria-expanded", "true");
       if (soundQuiet) { uiSound("found"); soundQuiet = false; }
       mark();
     }
@@ -368,11 +375,13 @@
       nodes.forEach(function (node, i) {
         if (i === selected) {
           node.setAttribute("aria-selected", "true");
+          input.setAttribute("aria-activedescendant", node.id || "");
           if (node.scrollIntoView) node.scrollIntoView({ block: "nearest" });
         } else {
           node.removeAttribute("aria-selected");
         }
       });
+      if (!nodes.length) input.removeAttribute("aria-activedescendant");
     }
 
     function onInput() {
