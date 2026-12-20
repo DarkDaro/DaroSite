@@ -526,7 +526,7 @@ dialog::backdrop { background: rgba(4, 5, 5, 0.78); }
   cursor: pointer;
 }
 .search-filter:hover,
-.search-filter:focus-visible { border-color: var(--line-2); color: var(--bone); outline: none; }
+.search-filter:focus-visible { border-color: var(--line-2); color: var(--bone); outline: 2px solid var(--amber); outline-offset: 2px; }
 .search-filter[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: rgba(210, 160, 92, 0.07); }
 .search-hint { margin-top: 10px; }
 .search-results { margin-top: 18px; }
@@ -1301,7 +1301,7 @@ body[data-part="3"] { --amber: #cf7a63; --amber-dim: #a55e4c; --amber-line: rgba
 .map-filter[data-map-filter="layer"]::before { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
 .map-filter-count { color: var(--fog-dark); letter-spacing: 0; }
 .map-filter:hover,
-.map-filter:focus-visible { border-color: var(--line-2); color: var(--bone); outline: none; }
+.map-filter:focus-visible { border-color: var(--line-2); color: var(--bone); outline: 2px solid var(--amber); outline-offset: 2px; }
 .map-filter[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: rgba(198, 255, 74, 0.07); }
 .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
 .map-canvas {
@@ -5118,17 +5118,17 @@ html[data-layer="2"] .layer-badge-dot { animation: layer-pulse 2.2s ease-in-out 
   --ink-3: #070a12;
   --bone: #c9d2d8;
   --bone-dim: #a7b3ba;
-  --fog: #5f6a72;
-  --fog-dark: #414a51;
+  --fog: #8a939b;
+  --fog-dark: #737d85;
   --amber: #96835e;
-  --amber-dim: #74653f;
+  --amber-dim: #8a7a50;
   --amber-line: rgba(150, 131, 94, 0.34);
   --line: rgba(201, 210, 216, 0.09);
   --line-2: rgba(201, 210, 216, 0.18);
   --cyan: #5d7f8a;
-  --pink: #a34f76;
+  --pink: #c56a93;
   --glow-cyan: rgba(93, 127, 138, 0.18);
-  --glow-pink: rgba(163, 79, 118, 0.16);
+  --glow-pink: rgba(197, 106, 147, 0.16);
 }
 :root[data-ui-theme="night"] .cover-title span:first-child,
 :root[data-ui-theme="night"] .cover-title .second { filter: none; animation: none; }

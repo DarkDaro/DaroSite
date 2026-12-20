@@ -675,6 +675,7 @@
       var label = button.querySelector(".layer-label");
       if (label) label.textContent = layer === "2" ? "Слой 2 вкл." : "Слой 2";
       button.title = layer === "2" ? "Скрыть служебные пометки" : "Показать служебные пометки";
+      button.setAttribute("aria-label", layer === "2" ? "Скрыть служебные пометки слоя 2" : "Показать служебные пометки слоя 2");
     });
     try { window.localStorage.setItem("sol-layer", layer); } catch (error) { /* без хранилища */ }
     updateBadge();
