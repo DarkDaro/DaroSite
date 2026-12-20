@@ -1080,3 +1080,23 @@
   chapter.html?n=2 — прежнее поведение, 0 ошибок JS.
 - по регламенту смена деплоя не требовалась: страницы обычные файлы,
   rsync их доставит; гейт поймал бы битые пути сам.
+
+## 2026-12-20 (волна 3, часть 2: статические досье)
+
+- scripts/build-static.mjs дополнен: dossier/<id>.html для 43
+  сущностей из SITE (characters, locations, corporations, implants,
+  weapons) — тот же приём, что у глав: <base href="/DaroSite/">,
+  пути ../assets, body data-id=<id>, уникальные title/description
+  из summary или первой строки био, canonical/hreflang/OG/Twitter
+  на dossier/<id>.html, JSON-LD с типом по роду сущности
+  (Person, Place, Organization, Product) и полями jobTitle, slogan,
+  brand.
+- assets/js/app.js: renderDossier берёт id из body[data-id] (или ?id=),
+  на статических страницах канонизирует себя в dossier/<id>.html.
+- sitemap.xml +43 URL (131 всего), гейты чисты: npm run check,
+  check-links — 99 страниц, 1454 ссылки.
+- приёмка Playwright: dossier/kira.html — имя, 11 связей, швы;
+  dossier/gnezdo.html (локация) — корректный canonical;
+  динамика dossier.html?id=glass-dam не сломана; 0 ошибок JS.
+- пункт «архитектура: статические chapter/NN.html и dossier/id.html»
+  закрыт целиком; пункт «разбиение data.js» остаётся на решении автора.

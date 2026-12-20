@@ -1852,7 +1852,7 @@
   /* Досье */
 
   function renderDossier() {
-    var id = U.param("id", "");
+    var id = document.body.dataset.id || U.param("id", "");
     var found = findEntity(id);
     if (!found) {
       notFound("В архиве нет досье с таким идентификатором.");
@@ -1874,7 +1874,9 @@
 
     main.innerHTML = body + seamBlock(item.seam);
     var dossierTitle = item.name + " / Соляной протокол";
-    var dossierUrl = "https://darkdaro.github.io/DaroSite/dossier.html?id=" + item.id;
+    var dossierUrl = document.body.dataset.id
+      ? "https://darkdaro.github.io/DaroSite/dossier/" + encodeURIComponent(item.id) + ".html"
+      : "https://darkdaro.github.io/DaroSite/dossier.html?id=" + encodeURIComponent(item.id);
     var dossierDescription = String(item.summary || (item.bio && item.bio[0]) || SITE.meta.logline || "").replace(/\s+/g, " ").trim().slice(0, 220);
     document.title = dossierTitle;
     var canonical = document.querySelector('link[rel="canonical"]');
