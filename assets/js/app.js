@@ -615,7 +615,7 @@
   /* Глава */
 
   function renderChapter() {
-    var n = Number(U.param("n", "1"));
+    var n = Number(document.body.dataset.n || U.param("n", "1"));
     var chapter = findChapter(n);
     if (!chapter) {
       notFound("Такой главы в архиве нет. В романе 34 главы.");
@@ -661,7 +661,9 @@
       seamBlock(SITE.seams.book);
 
     var chapterTitle = "Глава " + chapter.n + ". " + chapter.title + " / Соляной протокол";
-    var chapterUrl = "https://darkdaro.github.io/DaroSite/chapter.html?n=" + chapter.n;
+    var chapterUrl = document.body.dataset.n
+      ? "https://darkdaro.github.io/DaroSite/chapter/" + pad(chapter.n) + ".html"
+      : "https://darkdaro.github.io/DaroSite/chapter.html?n=" + chapter.n;
     var chapterDescription = String(chapter.synopsis || SITE.meta.logline || "").replace(/\s+/g, " ").trim().slice(0, 220);
     document.title = chapterTitle;
     var canonical = document.querySelector('link[rel="canonical"]');

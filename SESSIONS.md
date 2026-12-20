@@ -1059,3 +1059,24 @@
   prod) — expanded=true, 40 options, activedescendant=search-opt-0 и
   уходит на search-opt-1 после ArrowDown; npm run check и check-links
   (299 ссылок) чисты.
+
+## 2026-12-20 (волна 3, часть 1: статические главы)
+
+- scripts/build-static.mjs (npm run static) генерирует chapter/01..34.html
+  из шаблона chapter.html: уникальные title и description (из синопсиса
+  главы), canonical/hreflang/OG/Twitter на постоянный адрес
+  chapter/NN.html, JSON-LD Article с позицией, числом слов, доступом
+  (isAccessibleForFree 1-5) и breadcrumb, body data-n=NN,
+  <base href="/DaroSite/"> — относительные ссылки, которые строит
+  читалка, остаются валидными из подпапки.
+- assets/js/app.js: renderChapter берёт номер из body[data-n] (или ?n=),
+  на статических страницах динамический canonical/OG/JSON-LD
+  канонизируются в chapter/NN.html — браузер и краулер видят один адрес.
+- sitemap.xml +34 URL (после book.html), feed.xml — id и link записей
+  переведены на статические адреса.
+- приёмка: npm run check и check-links чисты (56 страниц, 809 ссылок);
+  Playwright на локальном сервере: chapter/01.html — полный текст,
+  82 абзаца; chapter/07.html — фрагмент и занавес архива;
+  chapter.html?n=2 — прежнее поведение, 0 ошибок JS.
+- по регламенту смена деплоя не требовалась: страницы обычные файлы,
+  rsync их доставит; гейт поймал бы битые пути сам.
