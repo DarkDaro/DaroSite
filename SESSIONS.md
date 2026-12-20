@@ -1045,3 +1045,17 @@
   служебные пометки слоя 2» в зависимости от состояния.
 - combobox/listbox поиска — следующий чанк (шаг 2), приёмка с
   диктором — шаг 3.
+
+## 2026-12-20 (доступность, шаг 2: ARIA-комбобокс поиска)
+
+- поиск в шапке стал комбобоксом по ARIA-паттерну: input role=combobox,
+  aria-autocomplete=list, aria-expanded меняется с результатами
+  (false на пустом запросе и «ничего не найдено»), aria-controls на
+  listbox, aria-activedescendant следует за стрелками; результаты
+  role=listbox, каждая ссылка role=option с id search-opt-N и
+  aria-selected; группы помечены role=presentation; счётчик
+  результатов получил aria-live=polite.
+- приёмка: tools/aria-check.mjs (новая утилита, локальный сервер или
+  prod) — expanded=true, 40 options, activedescendant=search-opt-0 и
+  уходит на search-opt-1 после ArrowDown; npm run check и check-links
+  (299 ссылок) чисты.
