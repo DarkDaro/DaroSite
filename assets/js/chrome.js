@@ -113,7 +113,7 @@
         '<div class="footer-grid">' +
           '<div><h2>Архив</h2><a href="library.html">Библиотека</a><a href="book.html">Соляной протокол</a><a href="gallery.html">Галерея пластин</a><a href="about.html">Об авторе</a></div>' +
           '<div><h2>Мир</h2><a href="characters.html">Персонажи</a><a href="graph.html">Граф связей</a><a href="locations.html">Локации</a><a href="map.html">Карта</a><a href="corporations.html">Организации</a><a href="implants.html">Имплантаты</a><a href="weapons.html">Вооружение</a></div>' +
-          '<div><h2>Служебное</h2><a href="world.html">Разрез Кассия</a><a href="glossary.html">Словарь</a><a href="timeline.html">Хронология</a><a href="book.html#contents">Содержание</a><a href="about.html#credits">Изображения и лицензии</a><a href="sounds.html">Аудио-стенд</a><a href="about.html#project">О проекте</a><a href="about.html#sound">Настройки звука</a></div>' +
+          '<div><h2>Служебное</h2><a href="world.html">Разрез Кассия</a><a href="glossary.html">Словарь</a><a href="timeline.html">Хронология</a><a href="book.html#contents">Содержание</a><a href="credits.html">Изображения и лицензии</a><a href="sounds.html">Аудио-стенд</a><a href="about.html#project">О проекте</a><a href="about.html#sound">Настройки звука</a></div>' +
           '<div><h2>Колофон</h2><p class="footer-note">Демонстрационный артбук-архив. Книга, автор и город вымышлены. Фотографии взяты по свободным лицензиям, авторы указаны в кредитах.</p></div>' +
         "</div>" +
         '<div class="footer-bottom">' +
