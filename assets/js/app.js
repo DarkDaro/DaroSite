@@ -2225,7 +2225,7 @@
           '<button type="button" class="map-filter" data-map-filter="layer" aria-pressed="false">Слой <span class="map-filter-count">' + groups.layer + '</span></button>' +
         '</div><p class="meta">Нажмите на метку: общие связи подсветятся.</p></div>' +
         '<p class="meta map-mobile-note">Схему можно листать по горизонтали.</p>' +
-        '<div class="map-layout"><div class="map-canvas" tabindex="0" aria-label="Схема города, можно прокручивать по горизонтали">' + svg + '</div><aside class="map-panel" id="map-panel" aria-live="polite"></aside></div>' +
+        '<div class="map-layout"><div class="map-canvas" tabindex="0" aria-label="Схема города, можно прокручивать по горизонтали">' + svg + '</div><div class="map-panel" id="map-panel" aria-live="polite"></div></div>' +
         '<div class="map-list" aria-label="Локации на карте">' + list + '</div>' +
         '<p class="meta mt-24">Схема не в масштабе. <a class="link-quiet" href="locations.html">Все локации</a></p>' +
       '</div></section>' + seamBlock(SITE.seams.map);
@@ -2491,7 +2491,7 @@
           '<button type="button" class="graph-filter" data-graph-filter="outside" aria-pressed="false">Вне системы</button>' +
         '</div><p class="meta">Нажмите на узел: его связи подсветятся, остальные уйдут в тень.</p></div>' +
         '<p class="meta graph-mobile-note">Граф можно листать по горизонтали.</p>' +
-        '<div class="graph-layout"><div class="graph-canvas" tabindex="0" aria-label="Граф связей, можно прокручивать по горизонтали">' + svg + '</div><aside class="map-panel graph-panel" id="graph-panel" aria-live="polite"></aside></div>' +
+        '<div class="graph-layout"><div class="graph-canvas" tabindex="0" aria-label="Граф связей, можно прокручивать по горизонтали">' + svg + '</div><div class="map-panel graph-panel" id="graph-panel" aria-live="polite"></div></div>' +
         '<p class="meta mt-24">Связи взяты из досье. <a class="link-quiet" href="characters.html">Все персонажи</a></p>' +
       '</div></section>' + seamBlock(SITE.seams.graph);
 
