@@ -1450,17 +1450,23 @@
     document.title = "Илья Верес / Соляной протокол";
   }
 
-  /* Кредиты изображений: тихая служебная страница, noindex */
+  /* Кредиты: отдельная служебная страница атрибуции (изображения и аудио), noindex */
 
   function renderCredits() {
+    var imageCount = Object.keys(SITE.images).length;
     var credits = Object.keys(SITE.images).map(function (slug) {
       var image = SITE.images[slug];
       return '<div class="credit-row"><span class="credit-title">' + esc(imageLabels[slug] || slug) + '</span><span class="meta">' + esc(image.artist) + '</span><span class="meta">' + esc(image.license) + '</span><a class="link-quiet" href="' + esc(image.page) + '" target="_blank" rel="noopener">источник</a></div>';
     }).join("");
-    main.innerHTML = pageHead("Архив / кредиты", "Изображения и лицензии", "Авторы и лицензии фотографий, использованных в архиве. Страница служебная: только атрибуция.", [Object.keys(SITE.images).length + " изображений", "свободные лицензии", "оригиналы по ссылкам"]) +
-      '<section class="section"><div class="wrap"><div class="credit-list">' + credits + '</div><p class="meta mt-24">Фотографии тонированы и кадрированы для демонстрационного макета. Оригиналы доступны по ссылкам «источник».</p></div></section>' +
+    var audioCredits = soundPack.map(function (row) {
+      return '<div class="credit-row"><span class="credit-title">' + esc(row.label) + '</span><span class="meta">' + esc(row.desc) + ", " + esc(row.dur) + '</span><span class="meta">' + esc(row.license || "старый набор") + '</span><span class="meta">assets/audio/' + esc(row.file) + "</span></div>";
+    }).join("");
+    main.innerHTML = pageHead("Архив / кредиты", "Кредиты и лицензии", "Атрибуция всего, что архив использует помимо текста: фотографии и аудио. Страница служебная, отдельно от читательских разделов.", [imageCount + " изображений", soundPack.length + " аудиофайлов", "свободные лицензии"]) +
+      '<section class="section"><div class="wrap"><div class="section-head"><span class="num">01 / изображения</span><h2>Фотографии</h2></div><div class="credit-list">' + credits + '</div><p class="meta mt-24">Фотографии тонированы и кадрированы для демонстрационного макета. Оригиналы доступны по ссылкам «источник». Авторы и лицензии также продублированы в комментариях исходного кода.</p></div></section>' +
+      '<section class="section"><div class="wrap"><div class="section-head"><span class="num">02 / аудио</span><h2>Музыка, эффекты и сцены</h2></div><div class="credit-list">' + audioCredits + '</div><p class="meta mt-24">Прослушать треки целиком можно на аудио-стенде. Файлы лежат в assets/audio/packs, лицензия указана в строке каждого.</p></div></section>' +
+      '<section class="section"><div class="wrap"><div class="section-head"><span class="num">03 / шрифты</span><h2>Шрифты</h2></div><div class="note"><div><p class="meta">Literata</p><p class="meta">Unbounded</p><p class="meta">IBM Plex Mono</p></div><div class="note-body"><p>Текст набран Literata, заголовки — Unbounded, служебные пометки — IBM Plex Mono. Все три семейства распространяются по открытой лицензии SIL Open Font License и подключены локально, без внешних запросов.</p></div></div></div></section>' +
       seamBlock(SITE.seams.about);
-    document.title = "Изображения и лицензии / Соляной протокол";
+    document.title = "Кредиты и лицензии / Соляной протокол";
   }
 
   /* Поддержка */
