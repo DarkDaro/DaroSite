@@ -439,6 +439,7 @@
       ambient.volume = ambient.paused ? 0 : target;
     }
     if (previewEl) previewEl.volume = previewVolume();
+    if (voiceAudio) voiceAudio.volume = voiceLevel();
     if (fxGain && fxContext) {
       fxGain.gain.setTargetAtTime(effectLevel(), fxContext.currentTime, 0.015);
     }
@@ -822,6 +823,7 @@
       play();
     } else {
       stopSpeech(false);
+      stopVoiceBook();
       previewStop(true);
       fadeTo(0, 320);
       killFading();
@@ -1315,6 +1317,99 @@
     return true;
   }
 
+  /* Аудиокнига: готовые записи глав в assets/audio/voice/chNN.mp3.
+     Файлы не обязательны: кнопка «Слушать главу» появляется только
+     когда запись существует (тихая HEAD-проверка). file:// и отказ
+     сети считаются «записи нет». */
+  var voiceAudio = null;
+  var voiceAudioN = 0;
+  var voiceProbed = {};
+
+  function voiceFile(n) { return "assets/audio/voice/ch" + ("0" + Number(n)).slice(-2) + ".mp3"; }
+
+  function probeVoice(n) {
+    if (voiceProbed[n] !== undefined) return Promise.resolve(voiceProbed[n]);
+    if (!window.fetch || !/^https?:/.test(window.location.href)) return Promise.resolve(false);
+    return window.fetch(voiceFile(n), { method: "HEAD" }).then(function (res) {
+      voiceProbed[n] = !!res.ok;
+      return voiceProbed[n];
+    }).catch(function () { return false; });
+  }
+
+  function voiceAudioLabel(button, text) {
+    if (!button.dataset.defaultAudioLabel) button.dataset.defaultAudioLabel = button.textContent;
+    button.textContent = text || button.dataset.defaultAudioLabel;
+  }
+
+  function setVoiceProgress(button, text) {
+    var progress = button && button.parentElement ? button.parentElement.querySelector(".voice-progress") : null;
+    if (!progress && button) {
+      button.insertAdjacentHTML("afterend", '<p class="voice-progress meta" aria-live="polite"></p>');
+      progress = button.parentElement.querySelector(".voice-progress");
+    }
+    if (progress) progress.textContent = text || "";
+  }
+
+  function fmtTime(sec) {
+    if (!isFinite(sec)) return "—:—";
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
+    return m + ":" + ("0" + s).slice(-2);
+  }
+
+  function stopVoiceBook() {
+    if (voiceAudio && !voiceAudio.paused) voiceAudio.pause();
+    voiceAudioN = 0;
+    doc.querySelectorAll("[data-voice-audio]").forEach(function (button) {
+      button.setAttribute("aria-pressed", "false");
+      voiceAudioLabel(button, "");
+      setVoiceProgress(button, "");
+    });
+  }
+
+  function toggleVoiceBook(n, button) {
+    if (speaking) stopSpeech(true);
+    if (!enabled) setEnabled(true);
+    if (voiceAudioN === Number(n) && voiceAudio) {
+      if (!voiceAudio.paused) {
+        voiceAudio.pause();
+        voiceAudioLabel(button, "Продолжить");
+        setVoiceProgress(button, "Пауза на " + fmtTime(voiceAudio.currentTime));
+        button.setAttribute("aria-pressed", "false");
+        return;
+      }
+      voiceAudio.volume = voiceLevel();
+      voiceAudio.play();
+      voiceAudioLabel(button, "Пауза");
+      button.setAttribute("aria-pressed", "true");
+      return;
+    }
+    stopVoiceBook();
+    if (!voiceAudio) {
+      voiceAudio = new window.Audio();
+      voiceAudio.preload = "metadata";
+      voiceAudio.addEventListener("ended", stopVoiceBook);
+      voiceAudio.addEventListener("timeupdate", function () {
+        if (!voiceAudioN) return;
+        var btn = doc.querySelector('[data-voice-audio="' + voiceAudioN + '"]');
+        if (btn && !voiceAudio.paused) setVoiceProgress(btn, fmtTime(voiceAudio.currentTime) + " / " + fmtTime(voiceAudio.duration));
+      });
+      voiceAudio.addEventListener("error", function () {
+        var had = voiceAudioN;
+        stopVoiceBook();
+        if (had) effect("error");
+      });
+    }
+    voiceAudioN = Number(n);
+    voiceAudio.src = voiceFile(n);
+    voiceAudio.volume = voiceLevel();
+    var playPromise = voiceAudio.play();
+    if (playPromise && playPromise.catch) playPromise.catch(function () { stopVoiceBook(); effect("error"); });
+    button.setAttribute("aria-pressed", "true");
+    voiceAudioLabel(button, "Пауза");
+    effect("hint");
+  }
+
   function speak(text, sourceButton) {
     /* Явное «Озвучить» — это согласие на звук: если он выключен, включаем.
        Дальше кнопка «Звук» остаётся общим рубильником для музыки и речи. */
@@ -1402,17 +1497,23 @@
   function onDocumentClick(event) {
     var target = event.target.closest ? event.target.closest("button, a") : null;
 
+    var voiceBook = event.target.closest ? event.target.closest("[data-voice-audio]") : null;
+    if (voiceBook) {
+      toggleVoiceBook(voiceBook.getAttribute("data-voice-audio"), voiceBook);
+      return;
+    }
+
     var voiceChapter = event.target.closest ? event.target.closest("[data-voice-chapter]") : null;
     if (voiceChapter) {
       if (speaking) stopSpeech(true);
-      else if (!speakReader(voiceChapter)) speak(chapterSpeech(voiceChapter.getAttribute("data-voice-chapter")), voiceChapter);
+      else { stopVoiceBook(); if (!speakReader(voiceChapter)) speak(chapterSpeech(voiceChapter.getAttribute("data-voice-chapter")), voiceChapter); }
       return;
     }
 
     var voiceDossier = event.target.closest ? event.target.closest("[data-voice-kind]") : null;
     if (voiceDossier) {
       if (speaking) stopSpeech(true);
-      else speak(itemSpeech(voiceDossier.getAttribute("data-voice-kind"), voiceDossier.getAttribute("data-voice-id")), voiceDossier);
+      else { stopVoiceBook(); speak(itemSpeech(voiceDossier.getAttribute("data-voice-kind"), voiceDossier.getAttribute("data-voice-id")), voiceDossier); }
       return;
     }
 
@@ -1674,6 +1775,14 @@
     effect: effect,
     speak: speak,
     stopVoice: function () { stopSpeech(true); },
+    initVoiceButton: function (button) {
+      if (!button || !button.getAttribute) return;
+      var n = button.getAttribute("data-voice-audio");
+      probeVoice(n).then(function (ok) {
+        if (ok) button.removeAttribute("hidden");
+        else button.setAttribute("hidden", "hidden");
+      });
+    },
     isSpeaking: function () { return speaking; },
     getVolume: function () { return masterVolume; },
     setVolume: setVolume,
