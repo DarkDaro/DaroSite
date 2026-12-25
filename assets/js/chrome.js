@@ -209,6 +209,7 @@
       items.push({ title: work.title, type: "Книга", group: "Библиотека", url: work.id === "sol" ? "book.html" : "library.html", text: [work.tagline, work.annotation, work.type, work.year, work.status].join(" ") });
     });
     items.push({ title: "Об авторе", type: "Книга", group: "Библиотека", url: "about.html", text: [SITE.meta.logline, SITE.meta.annotation].join(" ") });
+    items.push({ title: "Поддержать автора", type: "Страница", group: "Библиотека", url: "support.html", text: ["Поддержать архив", "Boosty", "Telegram", "DonationAlerts", SITE.support && SITE.support.lead ? SITE.support.lead : ""].join(" ") });
     SITE.world.blocks.forEach(function (block) {
       items.push({ title: block.title, type: "Мир", group: "Мир", url: "world.html", text: block.text });
     });
