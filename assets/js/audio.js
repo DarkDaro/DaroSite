@@ -1175,11 +1175,21 @@
     });
   }
 
+  function clearVoiceTrace() {
+    doc.querySelectorAll(".reader-text p.is-voicing").forEach(function (item) {
+      item.classList.remove("is-voicing");
+    });
+    doc.querySelectorAll(".voice-progress").forEach(function (item) {
+      item.textContent = "";
+    });
+  }
+
   function stopSpeech(withSound) {
     speechToken += 1;
     if (hasSpeech()) window.speechSynthesis.cancel();
     speaking = false;
     markVoiceButtons(false);
+    clearVoiceTrace();
     setDuck(1);
     if (withSound) effect("close");
   }
@@ -1202,6 +1212,107 @@
     }
     if (rest.trim()) parts.push(rest);
     return parts;
+  }
+
+  function buildUtterance(text) {
+    var utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.lang = "ru-RU";
+    utterance.rate = voiceRate;
+    utterance.pitch = 1;
+    utterance.volume = voiceLevel();
+    if (voice) utterance.voice = voice;
+    return utterance;
+  }
+
+  /* Озвучка главы по абзацам читалки: подсветка читаемого абзаца,
+     автопрокрутка к нему и счётчик прогресса. Возвращает false,
+     если абзацев нет — вызывающий код падает на старую озвучку целиком. */
+  function speakReader(sourceButton) {
+    var container = doc.querySelector(".reader-text");
+    if (!container) return false;
+    var nodes = Array.prototype.slice.call(container.querySelectorAll("p"));
+    if (nodes.length < 2) return false;
+    var queue = [];
+    nodes.forEach(function (node) {
+      var text = cleanSpeech(node.textContent);
+      if (!text) return;
+      splitSpeech(text).forEach(function (chunk) {
+        queue.push({ text: chunk, node: node });
+      });
+    });
+    if (!queue.length) return false;
+    if (!enabled) setEnabled(true);
+    if (!hasSpeech()) {
+      effect("error");
+      return true;
+    }
+    stopSpeech(false);
+    if (voiceMode !== "together") setDuck(0);
+    if (!voice) voice = pickVoice();
+    var token = speechToken;
+    var index = 0;
+    var current = null;
+    var progress = sourceButton && sourceButton.parentElement
+      ? sourceButton.parentElement.querySelector(".voice-progress")
+      : null;
+    if (!progress && sourceButton) {
+      sourceButton.insertAdjacentHTML("afterend", '<p class="voice-progress meta" aria-live="polite"></p>');
+      progress = sourceButton.parentElement.querySelector(".voice-progress");
+    }
+    var paraTotal = nodes.length;
+    function clearCurrent() {
+      if (current) current.classList.remove("is-voicing");
+      current = null;
+    }
+    function cleanup() {
+      clearCurrent();
+      speaking = false;
+      markVoiceButtons(false);
+      setDuck(1);
+      if (sourceButton) sourceButton.classList.remove("is-speaking");
+      if (progress) progress.textContent = "";
+    }
+    function next() {
+      if (token !== speechToken) return;
+      if (index >= queue.length) { cleanup(); return; }
+      var item = queue[index++];
+      var utterance = buildUtterance(item.text);
+      utterance.onstart = function () {
+        if (token !== speechToken) return;
+        if (!speaking) {
+          speaking = true;
+          markVoiceButtons(true, sourceButton);
+          if (voiceMode === "together") {
+            setDuck(VOICE_DUCK);
+            if (enabled && fonEnabled && masterVolume > 0 && currentTrack && tracks[currentTrack]) {
+              if (audio && audio.paused) play();
+              if (ambEnabled && ambientLayer !== "none" && ambient && ambient.paused) playAmbient();
+              applyVolumes();
+            }
+          } else {
+            setDuck(0);
+          }
+          if (sourceButton) sourceButton.classList.add("is-speaking");
+        }
+        if (item.node !== current) {
+          clearCurrent();
+          current = item.node;
+          current.classList.add("is-voicing");
+          var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          try { current.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }); } catch (err) {}
+          if (progress) {
+            var n = nodes.indexOf(item.node) + 1;
+            progress.textContent = "Абзац " + n + " из " + paraTotal;
+          }
+        }
+      };
+      utterance.onend = next;
+      utterance.onerror = cleanup;
+      window.speechSynthesis.speak(utterance);
+    }
+    next();
+    effect("hint");
+    return true;
   }
 
   function speak(text, sourceButton) {
@@ -1229,12 +1340,7 @@
     function next() {
       if (token !== speechToken) return; /* озвучку остановили — хвост молчит */
       if (index >= parts.length) { cleanup(); return; }
-      var utterance = new window.SpeechSynthesisUtterance(parts[index++]);
-      utterance.lang = "ru-RU";
-      utterance.rate = voiceRate;
-      utterance.pitch = 1;
-      utterance.volume = voiceLevel();
-      if (voice) utterance.voice = voice;
+      var utterance = buildUtterance(parts[index++]);
       utterance.onstart = function () {
         if (!speaking) {
           speaking = true;
@@ -1299,7 +1405,7 @@
     var voiceChapter = event.target.closest ? event.target.closest("[data-voice-chapter]") : null;
     if (voiceChapter) {
       if (speaking) stopSpeech(true);
-      else speak(chapterSpeech(voiceChapter.getAttribute("data-voice-chapter")), voiceChapter);
+      else if (!speakReader(voiceChapter)) speak(chapterSpeech(voiceChapter.getAttribute("data-voice-chapter")), voiceChapter);
       return;
     }
 

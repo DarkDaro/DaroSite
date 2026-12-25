@@ -1205,6 +1205,13 @@ body[data-part="3"] { --amber: #cf7a63; --amber-dim: #a55e4c; --amber-line: rgba
 }
 .reader-text { max-width: 66ch; font-size: clamp(17px, 1.2vw, 20px); line-height: 1.82; }
 .reader-text > p { margin-bottom: 1.15em; max-width: none; }
+.reader-text > p.is-voicing {
+  border-left: 2px solid var(--amber);
+  padding-left: 14px;
+  margin-left: -16px;
+  transition: border-color 0.4s ease;
+}
+.voice-progress { min-height: 1.2em; opacity: 0.75; }
 .reader-text > p:first-of-type::first-letter {
   float: left;
   font-family: var(--display);
